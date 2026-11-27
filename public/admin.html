@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Submundo</title>
+<style>
+:root{--bg:#030705;--pan:#07100b;--ln:#164229;--g:#00ff85;--tx:#e6f7ec;--mu:#6f9b80;--am:#ffd23f;--rd:#ff3d4e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:18px;max-width:1000px;margin-inline:auto}
+h1{font-size:22px;margin:0 0 16px;color:var(--g)}h2{font-size:17px;margin:30px 0 10px;color:var(--g)}
+input,select,button{font:inherit;color:inherit}
+input{background:#000;border:1px solid var(--ln);border-radius:8px;padding:10px;width:100%}
+button{background:var(--g);color:#02150a;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--ln)}button.d{background:transparent;color:var(--rd);border:1px solid var(--rd)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px}
+form .w{grid-column:1/-1}label{font-size:12px;color:var(--mu);display:grid;gap:4px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.row small{color:var(--mu)}.btns{display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 16px}.stat b{display:block;font-size:24px;color:var(--g)}
+.off{opacity:.5}.msg{color:var(--am);min-height:22px;margin:8px 0}
+a{color:var(--g)}
+</style>
+</head>
+<body>
+<h1>Submundo · Admin</h1>
+<form id="login"><label class="w">Token de admin<input id="tok" type="password" autocomplete="current-password"></label><button class="w">Entrar</button></form>
+<div id="app" hidden>
+  <div class="msg" id="msg"></div>
+  <div class="stats" id="stats"></div>
+
+  <h2>Cadastrar oferta</h2>
+  <form id="f">
+    <label class="w">Título<input name="title" required maxlength="140"></label>
+    <label>Loja<input name="store" required placeholder="Shopee, Amazon..." maxlength="30"></label>
+    <label>Preço "de" (R$)<input name="price_from" required inputmode="decimal"></label>
+    <label>Preço "por" (R$)<input name="price_to" required inputmode="decimal"></label>
+    <label>Cupom (opcional)<input name="coupon" maxlength="40"></label>
+    <label>Acaba em (horas)<input name="ends_in_hours" required inputmode="decimal" value="6"></label>
+    <label>Emoji<input name="emoji" maxlength="8" value="🔥"></label>
+    <label>Selo (ex.: menor preço em 90 dias)<input name="low_note" maxlength="80"></label>
+    <label class="w">Link de afiliado (https://...)<input name="affiliate_url" required type="url"></label>
+    <label><span><input type="checkbox" name="featured" style="width:auto"> Alvo do dia</span></label>
+    <label><span><input type="checkbox" name="announce" checked style="width:auto"> Avisar no Telegram</span></label>
+    <button class="w">Publicar oferta</button>
+  </form>
+
+  <h2>Alertas disparados</h2><div id="alerts"></div>
+  <h2>Ofertas</h2><div id="offers"></div>
+  <h2>Lista de espera</h2><div id="wait"></div>
+  <h2>Código de convite novo</h2>
+  <form id="cf"><label>Código (vazio = aleatório)<input name="code" maxlength="24"></label><label>Usos<input name="max_uses" value="1" inputmode="numeric"></label><button>Criar código</button></form>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR');
+let T=sessionStorage.getItem('adm')||'';
+const say=t=>{$('msg').textContent=t;if(t)setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},4000)};
+async function A(p,method='GET',body){
+  const r=await fetch('/admin/api'+p,{method,headers:{'content-type':'application/json','x-admin-token':T},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Erro');return d;
+}
+async function load(){
+  const [s,o,w,a]=await Promise.all([A('/stats'),A('/offers'),A('/waitlist'),A('/alerts')]);
+  $('stats').innerHTML=`<div class="stat"><b>${s.members}</b>membros</div><div class="stat"><b>${s.waitlist}</b>na fila</div><div class="stat"><b>${s.clicks24h}</b>cliques 24h</div>`+(s.top.length?`<div class="stat">Top 7 dias<br>${s.top.map(t=>esc(t.title).slice(0,40)+' ('+t.clicks+')').join('<br>')}</div>`:'');
+  $('offers').innerHTML=o.offers.map(x=>{const live=x.active&&new Date(x.ends_at)>new Date();return `<div class="row ${live?'':'off'}"><div><b>${esc(x.emoji)} ${esc(x.title)}</b><br><small>${esc(x.store)} · ${brl(x.price_from)} → ${brl(x.price_to)} · ${x.clicks} cliques · ${live?'acaba '+new Date(x.ends_at).toLocaleString('pt-BR'):'encerrada'}${x.featured?' · alvo do dia':''}</small></div><div class="btns"><button class="o" data-act="price" data-id="${x.id}">Mudar preço</button><button class="o" data-act="${x.active?'off':'on'}" data-id="${x.id}">${x.active?'Desativar':'Ativar'}</button><button class="d" data-act="del" data-id="${x.id}">Apagar</button></div></div>`}).join('')||'<small>Nenhuma oferta ainda.</small>';
+  $('wait').innerHTML=w.waitlist.map(x=>`<div class="row"><span>${esc(x.name)} · <a href="https://wa.me/${x.whatsapp.length<=11?'55'+x.whatsapp:x.whatsapp}" target="_blank" rel="noopener">${esc(x.whatsapp)}</a></span><small>${new Date(x.created_at).toLocaleString('pt-BR')}</small></div>`).join('')||'<small>Ninguém na fila.</small>';
+  $('alerts').innerHTML=a.alerts.map(x=>{const d=String(x.contact).replace(/\D/g,'');const link=d.length>=10?`https://wa.me/${d.length<=11?'55'+d:d}?text=${encodeURIComponent('O '+(x.offer_title||x.product)+' chegou a '+brl(x.price_to)+' no Submundo do Desconto!')}`:null;
+    return `<div class="row ${x.notified_at?'off':''}"><div><b>${esc(x.offer_title||x.product)}</b> a ${brl(x.price_to)}<br><small>meta ${brl(x.target_price)} · ${esc(x.contact)}</small></div><div class="btns">${link?`<a href="${link}" target="_blank" rel="noopener"><button class="o" type="button">Abrir WhatsApp</button></a>`:''}${x.notified_at?'':`<button data-act="done" data-id="${x.id}">Marcar avisado</button>`}</div></div>`}).join('')||'<small>Nenhum alerta disparado.</small>';
+}
+async function enter(){try{await A('/stats');$('login').hidden=true;$('app').hidden=false;sessionStorage.setItem('adm',T);await load()}catch(e){$('login').hidden=false;say('Token inválido')}}
+$('login').onsubmit=e=>{e.preventDefault();T=$('tok').value;enter()};
+$('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.featured=!!d.featured;d.announce=!!d.announce;
+  try{await A('/offers','POST',d);e.target.reset();e.target.ends_in_hours.value=6;e.target.emoji.value='🔥';e.target.announce.checked=true;say('Oferta publicada');load()}catch(x){say(x.message)}};
+$('cf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.code)delete d.code;try{const r=await A('/codes','POST',d);say('Código criado: '+r.code);e.target.reset();e.target.max_uses.value=1}catch(x){say(x.message)}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
+  try{
+    if(a==='del'){if(!confirm('Apagar esta oferta e os cliques dela?'))return;await A('/offers/'+id,'DELETE')}
+    else if(a==='off'||a==='on')await A('/offers/'+id,'PATCH',{active:a==='on'});
+    else if(a==='price'){const p=prompt('Novo preço "por" (R$):');if(!p)return;await A('/offers/'+id,'PATCH',{price_to:p})}
+    else if(a==='done')await A('/alerts/'+id+'/notified','POST');
+    load()}catch(x){say(x.message)}});
+if(T)enter();
+</script>
+</body>
+</html>
