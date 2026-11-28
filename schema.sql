@@ -34,6 +34,7 @@ create table if not exists offers (
   affiliate_url text not null,
   emoji text not null default '🔥',
   low_note text,
+  foto_url text,
   featured boolean not null default false,
   active boolean not null default true,
   ends_at timestamptz not null,

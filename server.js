@@ -213,9 +213,9 @@ app.post('/admin/api/offers', wrap(async (req, res) => {
   if (err.length) return res.status(400).json({ error: 'Campos inválidos: ' + err.join(', ') });
   if (o.price_to >= o.price_from) return res.status(400).json({ error: 'O preço "por" precisa ser menor que o "de".' });
   const { rows: [row] } = await pool.query(
-    `insert into offers (title, store, price_from, price_to, coupon, affiliate_url, emoji, low_note, featured, ends_at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() + make_interval(secs => $10)) returning id`,
-    [o.title, o.store, o.price_from, o.price_to, o.coupon ?? null, o.affiliate_url, o.emoji ?? '🔥', o.low_note ?? null, o.featured ?? false, o.ends_in_hours * 3600]);
+    `insert into offers (title, store, price_from, price_to, coupon, affiliate_url, emoji, low_note, featured, ends_at, foto_url)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() + make_interval(secs => $10), $11) returning id`,
+    [o.title, o.store, o.price_from, o.price_to, o.coupon ?? null, o.affiliate_url, o.emoji ?? '🔥', o.low_note ?? null, o.featured ?? false, o.ends_in_hours * 3600, str(req.body?.foto_url, 1, 1000)]);
   if (req.body.announce !== false) {
     const off = Math.round((1 - o.price_to / o.price_from) * 100);
     await tg(TELEGRAM_CHAT_ID, `🔥 Oferta nova no Submundo: ${o.title}\n${brl(o.price_to)} (-${off}%) na ${o.store}\nSó para membros: ${SITE_URL}`);
