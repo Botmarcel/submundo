@@ -103,6 +103,7 @@ main{max-width:1160px;margin:0 auto;padding:26px 16px 90px}
 .card{position:relative;background:var(--pan);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s,box-shadow .2s}
 .card:hover{border-color:var(--g);transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,255,133,.16)}
 .pic{height:112px;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 50% 120%,rgba(0,255,133,.3),transparent 70%),repeating-linear-gradient(90deg,rgba(0,255,133,.06) 0 1px,transparent 1px 22px),#050d08;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover}
 .store{position:absolute;left:12px;top:12px;font:800 11px/1 var(--m);letter-spacing:.1em;background:#000;border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
 .tag{position:absolute;right:10px;top:8px;background:var(--rd);color:#fff;font:400 15px/1 var(--d);padding:9px 10px 7px 20px;clip-path:polygon(0 50%,14px 0,100% 0,100% 100%,14px 100%);transform:rotate(3deg)}
 .tag::before{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-3px;border-radius:50%;background:#2a0307}
@@ -318,7 +319,7 @@ function render(){
   $('chips').innerHTML=stores.map(s=>`<button class="chip" type="button" aria-pressed="${s===store}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
   const list=OFFERS.filter(o=>(store==='Todas'||o.store===store)&&o.title.toLowerCase().includes(query));
   $('grid').innerHTML=list.length?list.map(o=>{const off=Math.round((1-o.price_to/o.price_from)*100);
-    return `<article class="card"><div class="pic">${esc(o.emoji)}<span class="store">${esc(o.store).toUpperCase()}</span><span class="tag">-${off}%</span></div>
+    return `<article class="card"><div class="pic">${o.foto_url?`<img src="${esc(o.foto_url)}" alt="${esc(o.title)}" loading="lazy">`:esc(o.emoji)}<span class="store">${esc(o.store).toUpperCase()}</span><span class="tag">-${off}%</span></div>
     <div class="cbd"><h3>${esc(o.title)}</h3><div class="px"><s>${brl(o.price_from)}</s><strong data-p="${brl(o.price_to)}">${brl(o.price_to)}</strong></div>
     ${o.low_note?`<div class="low">✓ ${esc(o.low_note)}</div>`:''}<div class="cd" data-end="${o.end}"></div>
     <div class="row">${o.coupon?`<button class="cp" type="button" data-c="${esc(o.coupon)}">${esc(o.coupon)}</button>`:''}<a class="btn" href="/go/${o.id}" target="_blank" rel="noopener">Pegar</a><button class="bell" type="button" data-bell="${o.id}" aria-label="Avisar quando baixar">🔔</button></div></div></article>`}).join(''):'<p class="m">Nada encontrado. Troque o filtro ou crie um alerta de preço.</p>';
