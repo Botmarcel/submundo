@@ -74,10 +74,12 @@ body.in #rain{opacity:.07}
 
 /* PORTAL */
 #portal{position:relative;z-index:2;background:radial-gradient(900px 500px at 85% -5%,rgba(0,255,133,.1),transparent 60%)}
+#portal::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(3,7,5,.93) 0%,rgba(3,7,5,.78) 50%,rgba(3,7,5,.5) 100%),var(--bg) url(assets/zhero-fundo.webp) 72% 40%/cover no-repeat}
+@media(max-width:820px){#portal::before{background:linear-gradient(rgba(3,7,5,.84),rgba(3,7,5,.92)),var(--bg) url(assets/zhero-fundo.webp) 80% 0/cover no-repeat}}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:rgba(3,7,5,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(3,7,5,.92);z-index:9}
 .bar{max-width:1160px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
-.bar img{height:46px}
+.bar img{height:80px}
 .live{margin-left:auto;font:800 12px/1 var(--m);color:var(--g);border:1px solid var(--gd);border-radius:99px;padding:7px 12px;white-space:nowrap}
 .live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:7px;animation:bl 1.4s steps(2) infinite}
 .pill{background:transparent;border:1px solid var(--ln);border-radius:99px;padding:7px 12px;font:800 12px/1 var(--m);color:var(--tx)}
@@ -85,6 +87,7 @@ main{max-width:1160px;margin:0 auto;padding:26px 16px 90px}
 .hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:34px}
 .poster{perspective:900px}
 .poster img{width:100%;display:block;border-radius:14px;border:1px solid var(--gd);box-shadow:0 0 50px rgba(0,255,133,.25);transition:transform .15s;transform-style:preserve-3d}
+.poster.foto img{aspect-ratio:1/1;object-fit:cover;background:#fff}
 .tgt .lab{font:800 12px/1 var(--m);letter-spacing:.16em;color:var(--cy);margin-bottom:10px}
 .tgt h2{font:400 clamp(26px,4.4vw,46px)/1.02 var(--d);margin:0 0 14px;text-transform:uppercase}
 .tgt .px{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
@@ -135,7 +138,7 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
 dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radius:10px;padding:12px;color:var(--tx)}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--g);color:#02150a;padding:11px 18px;border-radius:10px;font-weight:700;opacity:0;transition:.25s;z-index:70;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.poster{max-width:260px;margin:0 auto}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.poster{max-width:260px;margin:0 auto}.bar img{height:62px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
 .zh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:center}
 .zh img{width:100%;display:block;border-radius:14px;border:1px solid var(--gd);box-shadow:0 0 40px rgba(0,255,133,.18)}
@@ -293,7 +296,7 @@ function decrypt(el,fin){const set='01#%$@&';let n=0;const iv=setInterval(()=>{n
 /* dados */
 async function loadOffers(){
   try{const d=await api('/offers');OFFERS=d.offers.map(o=>({...o,end:new Date(o.ends_at).getTime()}));
-    const s=JSON.stringify(OFFERS.map(o=>[o.id,o.price_to,o.ends_at,o.featured]));if(s!==sig){sig=s;render()}}
+    const s=JSON.stringify(OFFERS.map(o=>[o.id,o.price_to,o.ends_at,o.featured,o.foto_url]));if(s!==sig){sig=s;render()}}
   catch(er){if(er.status===401){location.reload()}}
 }
 async function loadAlerts(){try{const d=await api('/alerts');renderAlerts(d.alerts)}catch(e){}}
@@ -304,6 +307,9 @@ setInterval(()=>{if(document.body.classList.contains('in'))loadOffers()},60000);
 /* alvo do dia */
 function target(){
   const o=OFFERS.find(x=>x.featured)||OFFERS[0];
+  const pi=$('posterImg'),src=(o&&o.foto_url)||'assets/zhero-poster.webp';
+  if(pi.getAttribute('src')!==src){pi.src=src;pi.alt=o&&o.foto_url?o.title:'ZHERO, o caçador do submundo'}
+  $('poster').classList.toggle('foto',!!(o&&o.foto_url));
   if(!o){$('tgt').innerHTML='<div class="lab">● ALVO DO DIA</div><h2>O ZHERO está caçando</h2><p class="m">Nenhuma oferta ativa agora. Crie um alerta de preço abaixo e volte em instantes.</p>';return}
   const off=Math.round((1-o.price_to/o.price_from)*100);
   $('tgt').innerHTML=`<div class="lab">● ALVO DO DIA · ${esc(o.store).toUpperCase()}</div><h2>${esc(o.title)}</h2>
