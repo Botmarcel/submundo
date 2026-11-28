@@ -135,7 +135,7 @@ app.get('/api/me', ...m, wrap(async (req, res) => {
 }));
 
 app.get('/api/offers', ...m, wrap(async (req, res) => {
-  const { rows } = await pool.query(`select id, title, store, price_from, price_to, coupon, emoji, low_note, featured, ends_at
+  const { rows } = await pool.query(`select id, title, store, price_from, price_to, coupon, emoji, low_note, foto_url, featured, ends_at
     from offers where active and ends_at > now() order by featured desc, created_at desc limit 100`);
   res.json({ offers: rows.map(o => ({ ...o, price_from: Number(o.price_from), price_to: Number(o.price_to) })) });
 }));
