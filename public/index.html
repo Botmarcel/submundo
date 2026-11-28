@@ -21,6 +21,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 var(--b);min-height:100vh}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+body.in::after{display:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .hide{display:none!important}.m{color:var(--mu)}.g{color:var(--g)}.r{color:var(--rd)}
