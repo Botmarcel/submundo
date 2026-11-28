@@ -23,6 +23,7 @@ await pool.query(fs.readFileSync(path.join(here, 'schema.sql'), 'utf8'));
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => 'SUB' + [...crypto.randomBytes(5)].map(b => ALPHA[b % ALPHA.length]).join('');
+const newKey = () => 'ZH' + [...crypto.randomBytes(10)].map(b => ALPHA[b % ALPHA.length]).join('');
 const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: 'Erro interno' }); });
 const num = v => (v === '' || v == null ? NaN : Number(String(v).replace(',', '.')));
 const str = (v, min, max) => { const s = String(v ?? '').trim(); return s.length >= min && s.length <= max ? s : null; };
@@ -107,6 +108,13 @@ app.post('/api/access', limit(10, 10 * 60_000), wrap(async (req, res) => {
   const code = String(req.body?.code ?? '').trim().toUpperCase();
   const bad = () => res.status(404).json({ error: 'Código inválido ou já usado. Peça um convite a quem já está dentro.' });
   if (!/^[A-Z0-9]{3,24}$/.test(code)) return bad();
+  const { rows: [own] } = await pool.query('select id from members where access_key = $1', [code]);
+  if (own) {
+    const tk = crypto.randomBytes(32).toString('hex');
+    await pool.query('insert into sessions (token_hash, member_id) values ($1, $2)', [sha(tk), own.id]);
+    res.setHeader('Set-Cookie', `sd_s=${tk}; HttpOnly; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax${prod ? '; Secure' : ''}`);
+    return res.json({ ok: true });
+  }
   const c = await pool.connect();
   try {
     await c.query('begin');
@@ -114,7 +122,7 @@ app.post('/api/access', limit(10, 10 * 60_000), wrap(async (req, res) => {
     const inv = rows[0];
     if (!inv || inv.uses >= inv.max_uses) { await c.query('rollback'); return bad(); }
     await c.query('update invite_codes set uses = uses + 1 where code = $1', [code]);
-    const { rows: [mem] } = await c.query('insert into members (invited_by, via_code) values ($1, $2) returning id', [inv.owner_member_id, code]);
+    const { rows: [mem] } = await c.query('insert into members (invited_by, via_code, access_key) values ($1, $2, $3) returning id', [inv.owner_member_id, code, newKey()]);
     let made = 0;
     while (made < 3) {
       const r = await c.query("insert into invite_codes (code, kind, owner_member_id, max_uses) values ($1, 'member', $2, 1) on conflict do nothing", [newCode(), mem.id]);
@@ -131,7 +139,9 @@ app.post('/api/access', limit(10, 10 * 60_000), wrap(async (req, res) => {
 app.get('/api/me', ...m, wrap(async (req, res) => {
   const { rows: invites } = await pool.query('select code, uses >= max_uses as used from invite_codes where owner_member_id = $1 order by created_at, code', [req.memberId]);
   const { rows: [{ n }] } = await pool.query('select count(*)::int as n from members where invited_by = $1', [req.memberId]);
-  res.json({ invites, invited: n, vip: n >= 3 });
+  await pool.query('update members set access_key = $2 where id = $1 and access_key is null', [req.memberId, newKey()]);
+  const { rows: [{ access_key }] } = await pool.query('select access_key from members where id = $1', [req.memberId]);
+  res.json({ invites, invited: n, vip: n >= 3, key: access_key });
 }));
 
 app.get('/api/offers', ...m, wrap(async (req, res) => {

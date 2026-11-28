@@ -4,6 +4,8 @@ create table if not exists members (
   via_code text,
   created_at timestamptz not null default now()
 );
+alter table members add column if not exists access_key text;
+create unique index if not exists members_access_key on members(access_key);
 create table if not exists invite_codes (
   code text primary key,
   kind text not null check (kind in ('master','member')),

@@ -166,7 +166,7 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
       <div class="cb">
         <div id="log" class="cur" aria-live="polite"></div>
         <form id="prompt" autocomplete="off">
-          <input id="codeIn" placeholder="seu código de convite" maxlength="24" spellcheck="false" aria-label="Código de convite">
+          <input id="codeIn" placeholder="convite ou chave de acesso" maxlength="24" spellcheck="false" aria-label="Código de convite">
           <button class="btn" type="submit">Entrar</button>
         </form>
         <button class="reqbtn" id="reqBtn" type="button">Sem convite? Entrar na lista de espera</button>
@@ -202,6 +202,11 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
       <h2>Alertas de preço</h2>
       <p>Diga quanto quer pagar. Quando o produto chegar lá, o ZHERO avisa.</p>
       <div class="list" id="alertList"></div>
+    </section>
+    <section class="sec">
+      <h2>Sua chave de acesso</h2>
+      <p>Guarde esta chave. Com ela você entra de novo em qualquer aparelho, mesmo depois de limpar o navegador. Ela é só sua: não compartilhe.</p>
+      <div class="list"><div class="item"><b class="g" id="myKey" style="letter-spacing:.12em;font-family:var(--m)">...</b><button type="button" id="copyKey">copiar</button></div></div>
     </section>
     <section class="sec">
       <h2>Suas chaves de convite</h2>
@@ -367,10 +372,12 @@ $('alertsBtn').onclick=()=>$('alertsSec').scrollIntoView({behavior:'smooth'});
 /* convites */
 function renderInvites(){
   if(!ME)return;
+  $('myKey').textContent=ME.key||'...';
   $('invites').innerHTML=ME.invites.map(c=>`<div class="item"><b class="g" style="letter-spacing:.12em;font-family:var(--m)">${esc(c.code)}</b>${c.used?'<small class="m">usado</small>':`<button type="button" data-inv="${esc(c.code)}">copiar</button>`}</div>`).join('');
   const n=Math.min(ME.invited,3);$('meter').style.width=(n/3*100)+'%';
   $('vip').textContent=ME.vip?'Você é VIP: alertas de oferta antes dos outros.':n+' de 3 convidados entraram.';
 }
+$('copyKey').onclick=()=>{if(ME&&ME.key)copy(ME.key,'Chave de acesso copiada')};
 $('invites').addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b)copy(b.dataset.inv,'Chave copiada')});
 
 /* compartilhar */
