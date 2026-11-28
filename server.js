@@ -55,7 +55,7 @@ async function tg(chat, text) {
   } catch (e) { console.error('telegram:', e.message); }
 }
 
-const brl = n => 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const brl = n => 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /* ---------- alertas de preço ---------- */
 let checking = false;
