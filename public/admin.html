@@ -30,7 +30,7 @@ a{color:var(--g)}
   <div class="msg" id="msg"></div>
   <div class="stats" id="stats"></div>
 
-  <h2>Cadastrar oferta</h2>
+  <h2 id="ft">Cadastrar oferta</h2>
   <form id="f">
     <label class="w">Título<input name="title" required maxlength="140"></label>
     <label>Loja<input name="store" required placeholder="Shopee, Amazon..." maxlength="30"></label>
@@ -44,7 +44,8 @@ a{color:var(--g)}
     <label class="w">Foto da oferta (https://..., opcional)<input name="foto_url" type="url" maxlength="1000"></label>
     <label><span><input type="checkbox" name="featured" style="width:auto"> Alvo do dia</span></label>
     <label><span><input type="checkbox" name="announce" checked style="width:auto"> Avisar no Telegram</span></label>
-    <button class="w">Publicar oferta</button>
+    <button class="w" id="fb">Publicar oferta</button>
+    <button class="w o" type="button" id="fc" hidden>Cancelar alteração</button>
   </form>
 
   <h2>Alertas disparados</h2><div id="alerts"></div>
@@ -58,6 +59,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR');
 let T=sessionStorage.getItem('adm')||'';
+let OFF=[],EDIT=0,EDITH='';
 const say=t=>{$('msg').textContent=t;if(t)setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},4000)};
 async function A(p,method='GET',body){
   const r=await fetch('/admin/api'+p,{method,headers:{'content-type':'application/json','x-admin-token':T},body:body?JSON.stringify(body):undefined});
@@ -66,19 +68,31 @@ async function A(p,method='GET',body){
 async function load(){
   const [s,o,w,a]=await Promise.all([A('/stats'),A('/offers'),A('/waitlist'),A('/alerts')]);
   $('stats').innerHTML=`<div class="stat"><b>${s.members}</b>membros</div><div class="stat"><b>${s.waitlist}</b>na fila</div><div class="stat"><b>${s.clicks24h}</b>cliques 24h</div>`+(s.top.length?`<div class="stat">Top 7 dias<br>${s.top.map(t=>esc(t.title).slice(0,40)+' ('+t.clicks+')').join('<br>')}</div>`:'');
-  $('offers').innerHTML=o.offers.map(x=>{const live=x.active&&new Date(x.ends_at)>new Date();return `<div class="row ${live?'':'off'}"><div><b>${esc(x.emoji)} ${esc(x.title)}</b><br><small>${esc(x.store)} · ${brl(x.price_from)} → ${brl(x.price_to)} · ${x.clicks} cliques · ${live?'acaba '+new Date(x.ends_at).toLocaleString('pt-BR'):'encerrada'}${x.featured?' · alvo do dia':''}</small></div><div class="btns"><a href="${esc(x.affiliate_url)}" target="_blank" rel="noopener"><button class="o" type="button">Abrir anúncio</button></a><button class="o" data-act="price" data-id="${x.id}">Mudar preço</button><button class="o" data-act="${x.active?'off':'on'}" data-id="${x.id}">${x.active?'Desativar':'Ativar'}</button><button class="d" data-act="del" data-id="${x.id}">Apagar</button></div></div>`}).join('')||'<small>Nenhuma oferta ainda.</small>';
+  OFF=o.offers;$('offers').innerHTML=o.offers.map(x=>{const live=x.active&&new Date(x.ends_at)>new Date();return `<div class="row ${live?'':'off'}"><div><b>${esc(x.emoji)} ${esc(x.title)}</b><br><small>${esc(x.store)} · ${brl(x.price_from)} → ${brl(x.price_to)} · ${x.clicks} cliques · ${live?'acaba '+new Date(x.ends_at).toLocaleString('pt-BR'):'encerrada'}${x.featured?' · alvo do dia':''}</small></div><div class="btns"><a href="${esc(x.affiliate_url)}" target="_blank" rel="noopener"><button class="o" type="button">Abrir anúncio</button></a><button class="o" data-act="edit" data-id="${x.id}">Alterar</button><button class="o" data-act="price" data-id="${x.id}">Mudar preço</button><button class="o" data-act="${x.active?'off':'on'}" data-id="${x.id}">${x.active?'Desativar':'Ativar'}</button><button class="d" data-act="del" data-id="${x.id}">Apagar</button></div></div>`}).join('')||'<small>Nenhuma oferta ainda.</small>';
   $('wait').innerHTML=w.waitlist.map(x=>`<div class="row"><span>${esc(x.name)} · <a href="https://wa.me/${x.whatsapp.length<=11?'55'+x.whatsapp:x.whatsapp}" target="_blank" rel="noopener">${esc(x.whatsapp)}</a></span><small>${new Date(x.created_at).toLocaleString('pt-BR')}</small></div>`).join('')||'<small>Ninguém na fila.</small>';
   $('alerts').innerHTML=a.alerts.map(x=>{const d=String(x.contact).replace(/\D/g,'');const link=d.length>=10?`https://wa.me/${d.length<=11?'55'+d:d}?text=${encodeURIComponent('O '+(x.offer_title||x.product)+' chegou a '+brl(x.price_to)+' no Submundo do Desconto!')}`:null;
     return `<div class="row ${x.notified_at?'off':''}"><div><b>${esc(x.offer_title||x.product)}</b> a ${brl(x.price_to)}<br><small>meta ${brl(x.target_price)} · ${esc(x.contact)}</small></div><div class="btns">${link?`<a href="${link}" target="_blank" rel="noopener"><button class="o" type="button">Abrir WhatsApp</button></a>`:''}${x.notified_at?'':`<button data-act="done" data-id="${x.id}">Marcar avisado</button>`}</div></div>`}).join('')||'<small>Nenhum alerta disparado.</small>';
 }
 async function enter(){try{await A('/stats');$('login').hidden=true;$('app').hidden=false;sessionStorage.setItem('adm',T);await load()}catch(e){$('login').hidden=false;say('Token inválido')}}
 $('login').onsubmit=e=>{e.preventDefault();T=$('tok').value;enter()};
+function resetF(){EDIT=0;EDITH='';$('f').reset();$('ft').textContent='Cadastrar oferta';$('fb').textContent='Publicar oferta';$('fc').hidden=true}
+function editOffer(id){const x=OFF.find(z=>String(z.id)===String(id));if(!x)return;const f=$('f').elements;
+  for(const k of ['title','store','coupon','emoji','low_note','affiliate_url','foto_url'])f[k].value=x[k]??'';
+  f.price_from.value=String(Number(x.price_from)).replace('.',',');f.price_to.value=String(Number(x.price_to)).replace('.',',');
+  const h=(new Date(x.ends_at)-Date.now())/36e5;EDITH=h>0?String(Math.round(h*10)/10):'0';f.ends_in_hours.value=EDITH;
+  f.featured.checked=!!x.featured;f.announce.checked=false;
+  EDIT=x.id;$('ft').textContent='Alterar oferta';$('fb').textContent='Salvar alterações';$('fc').hidden=false;$('ft').scrollIntoView({behavior:'smooth'})}
+$('fc').onclick=resetF;
 $('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.featured=!!d.featured;d.announce=!!d.announce;
-  try{await A('/offers','POST',d);e.target.reset();e.target.ends_in_hours.value=6;e.target.emoji.value='🔥';e.target.announce.checked=true;say('Oferta publicada');load()}catch(x){say(x.message)}};
+  try{
+    if(EDIT){delete d.announce;if(d.ends_in_hours===EDITH)delete d.ends_in_hours;await A('/offers/'+EDIT,'PATCH',d);resetF();say('Oferta alterada')}
+    else{await A('/offers','POST',d);resetF();say('Oferta publicada')}
+    load()}catch(x){say(x.message)}};
 $('cf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.code)delete d.code;try{const r=await A('/codes','POST',d);say('Código criado: '+r.code);e.target.reset();e.target.max_uses.value=1}catch(x){say(x.message)}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
   try{
     if(a==='del'){if(!confirm('Apagar esta oferta e os cliques dela?'))return;await A('/offers/'+id,'DELETE')}
+    else if(a==='edit'){editOffer(id);return}
     else if(a==='off'||a==='on')await A('/offers/'+id,'PATCH',{active:a==='on'});
     else if(a==='price'){const p=prompt('Novo preço "por" (R$):');if(!p)return;await A('/offers/'+id,'PATCH',{price_to:p})}
     else if(a==='done')await A('/alerts/'+id+'/notified','POST');

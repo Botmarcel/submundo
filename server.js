@@ -197,6 +197,7 @@ function offerFields(b, partial) {
   if (!partial || has('ends_in_hours')) set('ends_in_hours', num(b.ends_in_hours), num(b.ends_in_hours) > 0 && num(b.ends_in_hours) < 24 * 60);
   if (has('coupon')) o.coupon = str(b.coupon, 1, 40);
   if (has('low_note')) o.low_note = str(b.low_note, 1, 80);
+  if (has('foto_url')) o.foto_url = str(b.foto_url, 1, 1000);
   if (has('emoji')) o.emoji = str(b.emoji, 1, 8) || '🔥';
   if (has('featured')) o.featured = !!b.featured;
   if (has('active')) o.active = !!b.active;
