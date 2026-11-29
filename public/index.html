@@ -38,7 +38,7 @@ body.in #rain{opacity:.07}
 .kick{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;border:1px solid var(--cy);color:var(--cy);border-radius:99px;padding:6px 14px;font:800 12px/1 var(--m);letter-spacing:.14em;margin-bottom:16px;background:rgba(42,212,255,.07)}
 .kick i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:bl 1.2s steps(2) infinite}
 @keyframes bl{50%{opacity:.2}}
-.hl{font:400 clamp(46px,8.4vw,112px)/.92 var(--d);margin:0 0 18px;letter-spacing:-.02em;text-transform:uppercase}
+.hl{font:400 clamp(32px,5.6vw,76px)/.95 var(--d);margin:0 0 18px;letter-spacing:-.02em;text-transform:uppercase}
 .gr{position:relative;display:inline-block;color:var(--g);text-shadow:0 0 36px rgba(0,255,133,.45)}
 .gr::before,.gr::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;text-shadow:none}
 .gr::before{color:var(--cy);animation:g1 4.5s infinite}
@@ -90,10 +90,10 @@ main{max-width:1160px;margin:0 auto;padding:26px 16px 90px}
 .poster img{width:100%;display:block;border-radius:14px;border:1px solid var(--gd);box-shadow:0 0 50px rgba(0,255,133,.25);transition:transform .15s;transform-style:preserve-3d}
 .poster.foto img{aspect-ratio:1/1;object-fit:cover;background:#fff}
 .tgt .lab{font:800 12px/1 var(--m);letter-spacing:.16em;color:var(--cy);margin-bottom:10px}
-.tgt h2{font:400 clamp(26px,4.4vw,46px)/1.02 var(--d);margin:0 0 14px;text-transform:uppercase}
+.tgt h2{font:400 clamp(22px,3.4vw,34px)/1.05 var(--d);margin:0 0 14px;text-transform:uppercase}
 .tgt .px{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .tgt .px s{color:var(--mu);font-size:20px}
-.tgt .px strong{font:400 clamp(54px,9vw,96px)/1 var(--d);color:var(--g);text-shadow:0 0 34px rgba(0,255,133,.5);letter-spacing:-.03em}
+.tgt .px strong{font:400 clamp(40px,6.4vw,68px)/1 var(--d);color:var(--g);text-shadow:0 0 34px rgba(0,255,133,.5);letter-spacing:-.03em}
 .big{font:800 clamp(22px,3.4vw,32px)/1 var(--m);color:var(--am);margin:6px 0 18px}
 .big.urg{color:var(--rd)}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -124,13 +124,14 @@ main{max-width:1160px;margin:0 auto;padding:26px 16px 90px}
 .cp{background:transparent;border:1.5px dashed var(--am);color:var(--am);border-radius:10px;padding:0 12px;font:800 13px var(--m)}
 .bell{width:46px;background:transparent;border:1.5px solid var(--gd);border-radius:10px;font-size:17px}
 .sec{margin-top:48px;border-top:1px solid var(--ln);padding-top:26px}
-.sec h2{font:400 clamp(24px,4vw,34px)/1 var(--d);margin:0 0 8px;text-transform:uppercase}
+.sec h2{font:400 clamp(20px,3vw,26px)/1.05 var(--d);margin:0 0 8px;text-transform:uppercase}
 .sec p{color:var(--mu);margin:0 0 16px;max-width:560px}
 .list{display:grid;gap:8px;max-width:640px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ln);background:var(--pan);border-radius:10px;padding:12px 16px}
 .item button{background:none;border:0;color:var(--mu);text-decoration:underline}
 .meter{height:8px;background:var(--ln);border-radius:4px;margin:0 0 14px;max-width:640px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 12px var(--g)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 dialog{background:#05120a;color:var(--tx);border:1px solid var(--g);border-radius:14px;padding:22px;width:min(400px,92vw);box-shadow:0 0 50px rgba(0,255,133,.25)}
 dialog::backdrop{background:rgba(0,0,0,.78)}
 dialog h3{margin:0 0 4px;font:400 22px/1.1 var(--d);text-transform:uppercase;color:var(--g)}
@@ -206,7 +207,7 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
     <section class="sec">
       <h2>Sua chave de acesso</h2>
       <p>Guarde esta chave. Com ela você entra de novo em qualquer aparelho, mesmo depois de limpar o navegador. Ela é só sua: não compartilhe.</p>
-      <div class="list"><div class="item"><b class="g" id="myKey" style="letter-spacing:.12em;font-family:var(--m)">...</b><button type="button" id="copyKey">copiar</button></div></div>
+      <div class="list"><div class="item"><b class="g" id="myKey" style="letter-spacing:.12em;font-family:var(--m)">...</b><button type="button" id="copyKey">copiar</button><button type="button" id="saveKey">enviar ao WhatsApp</button></div></div>
     </section>
     <section class="sec">
       <h2>Suas chaves de convite</h2>
@@ -238,6 +239,15 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
     <button class="btn" type="submit">Criar alerta</button>
     <button class="btn o" type="button" id="aCancel">Cancelar</button>
   </form>
+</dialog>
+<dialog id="keyDlg">
+  <h3>Salve seu acesso</h3>
+  <p class="m" style="font-size:14px;line-height:1.5">Seu convite vale uma vez só. Se você abrir o site em outro navegador ou aparelho, é este link que te traz de volta. Mande para o seu WhatsApp agora.</p>
+  <div class="acts" style="display:grid;gap:10px;margin-top:14px">
+    <button class="btn" type="button" id="keyWa">Salvar no meu WhatsApp</button>
+    <button class="btn o" type="button" id="keyCp">Copiar link</button>
+    <button class="btn o" type="button" id="keyGo" disabled>Continuar</button>
+  </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -284,6 +294,7 @@ $('prompt').addEventListener('submit',async e=>{
   try{
     await api('/access',{method:'POST',body:{code:v}});
     say('<span class="g">✔ ACESSO CONCEDIDO</span> — descriptografando...');await sleep(900);showPortal();
+    await loadMe();setTimeout(()=>{if(ME&&ME.key&&ME.key!==v.toUpperCase())openKeyDlg()},900);
   }catch(er){
     say('<span class="r">✖ ACESSO NEGADO</span> — '+esc(er.message));
     const f=$('prompt');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
@@ -391,6 +402,20 @@ function prefillFromLink(){
   say('> aperte ENTRAR para abrir a porta');
   const b=$('prompt').querySelector('button');if(b)b.focus();
 }
+
+/* salvar acesso: o convite vale 1 vez e cada navegador guarda o próprio cookie */
+let keySaved=false;
+const markSaved=()=>{keySaved=true;$('keyGo').disabled=false};
+function sendKeyWa(){
+  if(!ME||!ME.key)return;
+  const t='Meu acesso ao Submundo do Desconto. Guarde, é só meu: '+inviteLink(ME.key);
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');markSaved()}
+function openKeyDlg(){keySaved=false;$('keyGo').disabled=true;$('keyDlg').showModal()}
+$('keyWa').onclick=sendKeyWa;
+$('saveKey').onclick=sendKeyWa;
+$('keyCp').onclick=()=>{if(!ME||!ME.key)return;copy(inviteLink(ME.key),'Link de acesso copiado');markSaved()};
+$('keyGo').onclick=()=>$('keyDlg').close();
+$('keyDlg').addEventListener('cancel',e=>{if(!keySaved)e.preventDefault()});
 
 /* compartilhar */
 $('shareBtn').onclick=async()=>{
