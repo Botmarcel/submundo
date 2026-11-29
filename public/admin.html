@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin · Submundo</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#030705;--pan:#07100b;--ln:#164229;--g:#00ff85;--tx:#e6f7ec;--mu:#6f9b80;--am:#ffd23f;--rd:#ff3d4e;color-scheme:dark}
 *{box-sizing:border-box}
@@ -21,11 +22,12 @@ form .w{grid-column:1/-1}label{font-size:12px;color:var(--mu);display:grid;gap:4
 .stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 16px}.stat b{display:block;font-size:24px;color:var(--g)}
 .off{opacity:.5}.msg{color:var(--am);min-height:22px;margin:8px 0}
 a{color:var(--g)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <h1>Submundo · Admin</h1>
-<form id="login"><label class="w">Token de admin<input id="tok" type="password" autocomplete="current-password"></label><button class="w">Entrar</button></form>
+<form id="login"><div class="w" id="gbtn" style="display:flex;justify-content:center"></div><div class="msg w" id="lmsg"></div><label class="w">Token de admin<input id="tok" type="password" autocomplete="current-password"></label><button class="w">Entrar</button></form>
 <div id="app" hidden>
   <div class="msg" id="msg"></div>
   <div class="stats" id="stats"></div>
@@ -97,6 +99,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     else if(a==='price'){const p=prompt('Novo preço "por" (R$):');if(!p)return;await A('/offers/'+id,'PATCH',{price_to:p})}
     else if(a==='done')await A('/alerts/'+id+'/notified','POST');
     load()}catch(x){say(x.message)}});
+async function initGoogle(){try{const c=await(await fetch('/admin/auth/config')).json();if(!c.googleClientId)return;
+  const go=()=>{google.accounts.id.initialize({client_id:c.googleClientId,callback:async r=>{$('lmsg').textContent='';
+    try{const x=await fetch('/admin/auth/google',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'Erro');T=j.token;enter()}catch(e){$('lmsg').textContent=e.message}}});
+    google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',locale:'pt-BR',width:300})};
+  let n=0;const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);go()}else if(++n>50)clearInterval(t)},200)}catch(e){}}
+initGoogle();
 if(T)enter();
 </script>
 </body>
