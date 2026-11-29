@@ -378,13 +378,25 @@ function renderInvites(){
   $('vip').textContent=ME.vip?'Você é VIP: alertas de oferta antes dos outros.':n+' de 3 convidados entraram.';
 }
 $('copyKey').onclick=()=>{if(ME&&ME.key)copy(ME.key,'Chave de acesso copiada')};
-$('invites').addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b)copy(b.dataset.inv,'Chave copiada')});
+$('invites').addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b)copy(inviteLink(b.dataset.inv),'Link do convite copiado')});
+
+/* convite por link: ?convite=CODIGO preenche o terminal */
+const inviteLink=c=>location.origin+'/?convite='+encodeURIComponent(c);
+function prefillFromLink(){
+  const c=(new URLSearchParams(location.search).get('convite')||'').replace(/[^\w-]/g,'').slice(0,24);
+  if(!c)return;
+  history.replaceState(null,'',location.pathname);
+  $('codeIn').value=c;
+  say('> convite detectado ........ <span class="g">ok</span>');
+  say('> aperte ENTRAR para abrir a porta');
+  const b=$('prompt').querySelector('button');if(b)b.focus();
+}
 
 /* compartilhar */
 $('shareBtn').onclick=async()=>{
   const free=ME&&ME.invites.find(c=>!c.used);
   if(!free){toast('Você não tem convites livres no momento');return}
-  const txt='Te chamei pro Submundo do Desconto, o clube fechado de ofertas. Seu código de convite: '+free.code+' — '+location.origin;
+  const txt='Te chamei pro Submundo do Desconto, o clube fechado de ofertas. Toque no link para entrar: '+inviteLink(free.code)+' (código: '+free.code+')';
   try{const r=await fetch($('shareImg').src),b=await r.blob(),f=new File([b],'zhero-submundo.webp',{type:b.type});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   copy(txt,'Texto do convite copiado')};
@@ -392,7 +404,7 @@ $('shareBtn').onclick=async()=>{
 /* início: quem já tem sessão entra direto */
 (async()=>{
   try{ME=await api('/me');$('gate').classList.add('hide');document.body.classList.add('in');$('portal').classList.remove('hide');loadAll()}
-  catch(er){if(er.status===401)bootLines();else{say('<span class="r">✖ servidor indisponível</span> — tente de novo em instantes')}}
+  catch(er){if(er.status===401)bootLines().then(prefillFromLink);else{say('<span class="r">✖ servidor indisponível</span> — tente de novo em instantes')}}
 })();
 </script>
 </body>
