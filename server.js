@@ -9,12 +9,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const {
   DATABASE_URL, ADMIN_TOKEN, SITE_URL = 'http://localhost:3000',
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_ADMIN_CHAT_ID,
+  GOOGLE_CLIENT_ID, GOOGLE_ALLOWED_EMAILS = '',
   PORT = 3000, NODE_ENV,
 } = process.env;
 const prod = NODE_ENV === 'production';
 
 if (!DATABASE_URL) { console.error('Falta DATABASE_URL'); process.exit(1); }
-if (!ADMIN_TOKEN || ADMIN_TOKEN.length < 16) { console.error('ADMIN_TOKEN precisa ter 16+ caracteres'); process.exit(1); }
 
 const pool = new pg.Pool({ connectionString: DATABASE_URL });
 await pool.query(fs.readFileSync(path.join(here, 'schema.sql'), 'utf8'));
@@ -186,105 +186,49 @@ app.post('/api/waitlist', limit(8, 60 * 60_000), wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* ---------- admin ---------- */
-const tokenHash = sha(ADMIN_TOKEN);
+/* ---------- admin (Google OAuth + lista de e-mails) ---------- */
+const allowedEmails = new Set(
+  GOOGLE_ALLOWED_EMAILS.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+);
+
+async function verifyGoogleToken(idToken) {
+  if (!idToken || !GOOGLE_CLIENT_ID || !allowedEmails.size) return null;
+  const url = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`;
+  const r = await fetch(url);
+  if (!r.ok) return null;
+  const data = await r.json().catch(() => null);
+  if (!data) return null;
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const email = String(data.email || '').trim().toLowerCase();
+  const verified = data.email_verified === true || data.email_verified === 'true';
+  const expOk = Number(data.exp || 0) > nowSec;
+  const audOk = data.aud === GOOGLE_CLIENT_ID;
+
+  if (!audOk || !expOk || !verified || !allowedEmails.has(email)) return null;
+  return { email, name: data.name || email };
+}
+
 const admin = (req, res, next) => {
-  const given = sha(String(req.get('x-admin-token') ?? ''));
-  if (!crypto.timingSafeEqual(Buffer.from(given), Buffer.from(tokenHash))) return res.status(401).json({ error: 'Token inválido' });
-  next();
+  const auth = req.get('authorization') || '';
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  const token = match ? match[1].trim() : '';
+  if (!token) return res.status(401).json({ error: 'Login Google obrigatório' });
+
+  verifyGoogleToken(token)
+    .then(user => {
+      if (!user) return res.status(403).json({ error: 'Conta Google não autorizada' });
+      req.adminUser = user;
+      next();
+    })
+    .catch(err => {
+      console.error('google auth:', err);
+      res.status(500).json({ error: 'Erro ao validar login Google' });
+    });
 };
+
 app.use('/admin/api', limit(300, 10 * 60_000), admin);
 
 function offerFields(b, partial) {
   const o = {}, err = [];
-  const set = (k, v, ok) => { if (v !== undefined) (ok ? (o[k] = v) : err.push(k)); };
-  const has = k => b[k] !== undefined;
-  if (!partial || has('title')) set('title', str(b.title, 3, 140), !!str(b.title, 3, 140));
-  if (!partial || has('store')) set('store', str(b.store, 2, 30), !!str(b.store, 2, 30));
-  if (!partial || has('price_from')) set('price_from', num(b.price_from), num(b.price_from) > 0);
-  if (!partial || has('price_to')) set('price_to', num(b.price_to), num(b.price_to) > 0);
-  if (!partial || has('affiliate_url')) set('affiliate_url', String(b.affiliate_url ?? '').trim(), /^https:\/\/[^\s]{4,1000}$/.test(String(b.affiliate_url ?? '').trim()));
-  if (!partial || has('ends_in_hours')) set('ends_in_hours', num(b.ends_in_hours), num(b.ends_in_hours) > 0 && num(b.ends_in_hours) < 24 * 60);
-  if (has('coupon')) o.coupon = str(b.coupon, 1, 40);
-  if (has('low_note')) o.low_note = str(b.low_note, 1, 80);
-  if (has('foto_url')) o.foto_url = str(b.foto_url, 1, 1000);
-  if (has('emoji')) o.emoji = str(b.emoji, 1, 8) || '🔥';
-  if (has('featured')) o.featured = !!b.featured;
-  if (has('active')) o.active = !!b.active;
-  return { o, err };
-}
-
-app.get('/admin/api/offers', wrap(async (req, res) => {
-  const { rows } = await pool.query(`select o.*, (select count(*)::int from clicks c where c.offer_id = o.id) as clicks from offers o order by o.created_at desc limit 200`);
-  res.json({ offers: rows });
-}));
-
-app.post('/admin/api/offers', wrap(async (req, res) => {
-  const { o, err } = offerFields(req.body ?? {}, false);
-  if (err.length) return res.status(400).json({ error: 'Campos inválidos: ' + err.join(', ') });
-  if (o.price_to >= o.price_from) return res.status(400).json({ error: 'O preço "por" precisa ser menor que o "de".' });
-  const { rows: [row] } = await pool.query(
-    `insert into offers (title, store, price_from, price_to, coupon, affiliate_url, emoji, low_note, featured, ends_at, foto_url)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() + make_interval(secs => $10), $11) returning id`,
-    [o.title, o.store, o.price_from, o.price_to, o.coupon ?? null, o.affiliate_url, o.emoji ?? '🔥', o.low_note ?? null, o.featured ?? false, o.ends_in_hours * 3600, str(req.body?.foto_url, 1, 1000)]);
-  if (req.body.announce !== false) {
-    const off = Math.round((1 - o.price_to / o.price_from) * 100);
-    await tg(TELEGRAM_CHAT_ID, `🔥 Oferta nova no Submundo: ${o.title}\n${brl(o.price_to)} (-${off}%) na ${o.store}\nSó para membros: ${SITE_URL}`);
-  }
-  checkAlerts().catch(console.error);
-  res.json({ ok: true, id: row.id });
-}));
-
-app.patch('/admin/api/offers/:id(\\d+)', wrap(async (req, res) => {
-  const { o, err } = offerFields(req.body ?? {}, true);
-  if (err.length) return res.status(400).json({ error: 'Campos inválidos: ' + err.join(', ') });
-  const sets = [], vals = [];
-  for (const [k, v] of Object.entries(o)) {
-    if (k === 'ends_in_hours') { vals.push(v * 3600); sets.push(`ends_at = now() + make_interval(secs => $${vals.length})`); }
-    else { vals.push(v); sets.push(`${k} = $${vals.length}`); }
-  }
-  if (!sets.length) return res.status(400).json({ error: 'Nada para alterar' });
-  vals.push(req.params.id);
-  await pool.query(`update offers set ${sets.join(', ')} where id = $${vals.length}`, vals);
-  checkAlerts().catch(console.error);
-  res.json({ ok: true });
-}));
-
-app.delete('/admin/api/offers/:id(\\d+)', wrap(async (req, res) => {
-  await pool.query('delete from offers where id = $1', [req.params.id]);
-  res.json({ ok: true });
-}));
-
-app.get('/admin/api/stats', wrap(async (req, res) => {
-  const q = async s => (await pool.query(s)).rows;
-  const [[mem], [wl], [ck]] = await Promise.all([
-    q('select count(*)::int n from members'), q('select count(*)::int n from waitlist'),
-    q("select count(*)::int n from clicks where created_at > now() - interval '24 hours'")]);
-  const top = await q(`select o.title, count(c.id)::int as clicks from offers o join clicks c on c.offer_id = o.id
-    where c.created_at > now() - interval '7 days' group by o.id order by clicks desc limit 5`);
-  res.json({ members: mem.n, waitlist: wl.n, clicks24h: ck.n, top });
-}));
-
-app.get('/admin/api/waitlist', wrap(async (req, res) => {
-  res.json({ waitlist: (await pool.query('select id, name, whatsapp, created_at from waitlist order by id desc limit 500')).rows });
-}));
-
-app.get('/admin/api/alerts', wrap(async (req, res) => {
-  const { rows } = await pool.query(`select a.id, a.product, a.target_price, a.contact, a.triggered_at, a.notified_at, o.title as offer_title, o.price_to
-    from alerts a left join offers o on o.id = a.offer_id where a.triggered_at is not null order by a.notified_at is not null, a.triggered_at desc limit 200`);
-  res.json({ alerts: rows });
-}));
-app.post('/admin/api/alerts/:id(\\d+)/notified', wrap(async (req, res) => {
-  await pool.query('update alerts set notified_at = now() where id = $1', [req.params.id]);
-  res.json({ ok: true });
-}));
-
-app.post('/admin/api/codes', wrap(async (req, res) => {
-  const code = String(req.body?.code ?? newCode()).trim().toUpperCase(), uses = Math.floor(num(req.body?.max_uses ?? 1));
-  if (!/^[A-Z0-9]{3,24}$/.test(code) || !(uses >= 1 && uses <= 100000)) return res.status(400).json({ error: 'Código (3-24 letras/números) ou usos inválidos' });
-  const r = await pool.query("insert into invite_codes (code, kind, max_uses) values ($1, 'master', $2) on conflict do nothing", [code, uses]);
-  if (!r.rowCount) return res.status(409).json({ error: 'Esse código já existe' });
-  res.json({ ok: true, code });
-}));
-
-app.listen(PORT, () => console.log(`Submundo no ar na porta ${PORT}`));
+  const set = (k, v, ok) => { if (v !== undefined) (ok ? (o
