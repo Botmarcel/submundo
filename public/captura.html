@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Captura · Submundo</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+:root{--bg:#030705;--pan:#07100b;--ln:#164229;--g:#00ff85;--tx:#e6f7ec;--mu:#6f9b80;--am:#ffd23f;--rd:#ff3d4e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:18px;max-width:1000px;margin-inline:auto}
+h1{font-size:22px;margin:0 0 16px;color:var(--g)}h2{font-size:17px;margin:26px 0 10px;color:var(--g)}
+input,select,button{font:inherit;color:inherit}
+input{background:#000;border:1px solid var(--ln);border-radius:8px;padding:10px;width:100%}
+button{background:var(--g);color:#02150a;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+button.o.on{border-color:var(--g);color:var(--g);box-shadow:0 0 0 1px var(--g) inset}
+button:disabled{opacity:.5;cursor:wait}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px}
+form .w{grid-column:1/-1}label{font-size:12px;color:var(--mu);display:grid;gap:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.msg{color:var(--am);min-height:22px;margin:8px 0}
+.box{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
+#cvw{position:relative;border:1px dashed var(--ln);border-radius:10px;overflow:hidden;background:#000;min-height:120px;display:grid;place-items:center;color:var(--mu);text-align:center;padding:0}
+#cv{display:none;width:100%;height:auto;cursor:crosshair;touch-action:none}
+.hint{color:var(--mu);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.disc{color:var(--am);font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Submundo · Captura rápida</h1>
+
+<form id="login"><div class="w" id="gbtn" style="display:flex;justify-content:center"></div><div class="msg w" id="lmsg"></div><label class="w">Token de admin<input id="tok" type="password" autocomplete="current-password"></label><button class="w">Entrar</button></form>
+
+<div id="app" hidden>
+  <div class="bar" style="justify-content:space-between"><a href="/admin" style="color:var(--g)">← Admin completo</a><button class="o" type="button" id="out">Sair</button></div>
+  <div class="msg" id="msg"></div>
+
+  <h2>1 · Loja e print do marketplace</h2>
+  <div class="box">
+    <div class="bar" id="stores"></div>
+    <div class="bar">
+      <button type="button" id="bcap">📸 Capturar tela</button>
+      <button type="button" class="o" id="bpaste">📋 Colar print (Ctrl+V)</button>
+      <button type="button" class="o" id="bfile">🖼️ Enviar imagem</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="bar" id="chips"></div>
+    <div id="cvw"><span id="ph">Capture a tela, cole um print (Ctrl+V) ou envie uma imagem.<br>Depois escolha o campo e arraste um retângulo sobre a informação.</span><canvas id="cv"></canvas></div>
+    <div class="bar" style="margin-top:10px"><button type="button" class="o" id="bread">🔁 Ler todas as áreas salvas</button><button type="button" class="o" id="bclr">Limpar áreas desta loja</button><span class="hint" id="ocrs"></span></div>
+    <div class="hint">As áreas ficam salvas por loja (em proporção da imagem). No próximo print da mesma loja, com a mesma janela e zoom, elas são lidas automaticamente.</div>
+  </div>
+
+  <h2>2 · Conferir e publicar</h2>
+  <form id="f">
+    <label class="w">Título<input name="title" required maxlength="140"></label>
+    <label>Loja<input name="store" required placeholder="Shopee, Amazon..." maxlength="30" list="sl"></label>
+    <datalist id="sl"></datalist>
+    <label>Preço "de" (R$)<input name="price_from" required inputmode="decimal"></label>
+    <label>Preço "por" (R$)<input name="price_to" required inputmode="decimal"></label>
+    <label>Cupom (opcional)<input name="coupon" maxlength="40"></label>
+    <label>Acaba em (horas)<input name="ends_in_hours" required inputmode="decimal" value="6"></label>
+    <label>Emoji<input name="emoji" maxlength="8" value="🔥"></label>
+    <label>Selo (ex.: menor preço em 90 dias)<input name="low_note" maxlength="80"></label>
+    <label class="w">Link de afiliado (https://...)<span style="display:flex;gap:8px"><input name="affiliate_url" required type="url" id="aff"><button type="button" class="o" id="bcolar">Colar</button></span></label>
+    <label class="w">Foto da oferta (https://..., opcional)<input name="foto_url" type="url" maxlength="1000"></label>
+    <label><span><input type="checkbox" name="featured" style="width:auto"> Alvo do dia</span></label>
+    <label><span><input type="checkbox" name="announce" checked style="width:auto"> Avisar no Telegram</span></label>
+    <div class="w disc" id="disc"></div>
+    <button class="w" id="fb">Publicar oferta</button>
+  </form>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let T=sessionStorage.getItem('adm')||'';
+const say=t=>{$('msg').textContent=t;if(t)setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},4000)};
+async function A(p,method='GET',body){
+  const r=await fetch('/admin/api'+p,{method,headers:{'content-type':'application/json','x-admin-token':T},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;
+}
+async function enter(){try{await A('/stats');$('login').hidden=true;$('app').hidden=false;sessionStorage.setItem('adm',T)}catch(e){$('login').hidden=false;sessionStorage.removeItem('adm');$('lmsg').textContent='Não entrou: '+e.message+(/^HTTP 404/.test(e.message)?' (a rota /admin/api não existe neste endereço: abra pelo domínio do site)':'')}}
+$('login').onsubmit=e=>{e.preventDefault();T=$('tok').value.trim();enter()};
+$('out').onclick=()=>{sessionStorage.removeItem('adm');T='';location.reload()};
+async function initGoogle(){
+  const m=t=>{$('lmsg').textContent=t};
+  if(location.protocol==='file:'){m('Login Google indisponível: a página foi aberta como arquivo local. Abra pelo seu domínio ou use o token.');return}
+  let c;
+  try{const r=await fetch('/admin/auth/config');if(!r.ok)throw new Error('HTTP '+r.status);c=await r.json()}
+  catch(e){m('Login Google indisponível: não consegui ler /admin/auth/config ('+e.message+'). Use o token.');return}
+  if(!c.googleClientId){m('Login Google indisponível: o servidor não tem GOOGLE_CLIENT_ID configurado. Use o token.');return}
+  const go=()=>{try{google.accounts.id.initialize({client_id:c.googleClientId,callback:async r=>{m('');
+    try{const x=await fetch('/admin/auth/google',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'Erro');T=j.token;enter()}catch(e){m(e.message)}}});
+    google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',locale:'pt-BR',width:300})}
+    catch(e){m('Login Google falhou ao iniciar: '+e.message+'. Confira as origens autorizadas no Google Cloud.')}};
+  let n=0;const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);go()}
+    else if(++n>50){clearInterval(t);m('Login Google indisponível: o script do Google não carregou (bloqueador de anúncios ou CSP?). Use o token.')}},200)}
+
+/* ---------- campos que o OCR preenche ---------- */
+const PRICE_WL='0123456789.,R$ ';
+const FIELDS=[
+  {k:'title',l:'Título',c:'#00ff85',psm:'6',wl:''},
+  {k:'price_from',l:'Preço "de"',c:'#ffd23f',psm:'7',wl:PRICE_WL},
+  {k:'price_to',l:'Preço "por"',c:'#38bdf8',psm:'7',wl:PRICE_WL},
+  {k:'coupon',l:'Cupom',c:'#ff7ad9',psm:'7',wl:''}
+];
+const STORES=[[/shopee|shp\.ee/i,'Shopee'],[/amazon|amzn\./i,'Amazon'],[/mercadoli|meli\.la|mercadolibre/i,'Mercado Livre'],[/magazine|magalu/i,'Magalu'],[/aliexpress/i,'AliExpress'],[/americanas/i,'Americanas'],[/kabum/i,'KaBuM'],[/casasbahia/i,'Casas Bahia']];
+const F=$('f').elements;
+let IMG=null,RECTS={},ACT=0,drag=null,worker=null,busy=false;
+
+/* ---------- presets por loja ---------- */
+const skey=()=>(F.store.value||'').trim().toLowerCase()||'padrao';
+function presets(){try{return JSON.parse(localStorage.getItem('sub_presets')||'{}')}catch(e){return{}}}
+function savePreset(){try{const p=presets();p[skey()]=RECTS;localStorage.setItem('sub_presets',JSON.stringify(p))}catch(e){}}
+function loadPreset(){RECTS=presets()[skey()]||{};ACT=FIELDS.findIndex(f=>!RECTS[f.k]);if(ACT<0)ACT=0;chips();draw()}
+
+/* ---------- UI de lojas e chips ---------- */
+STORES.forEach(([,n])=>{const o=document.createElement('option');o.value=n;$('sl').appendChild(o);
+  const b=document.createElement('button');b.type='button';b.className='o';b.textContent=n;b.onclick=()=>{F.store.value=n;loadPreset()};$('stores').appendChild(b)});
+F.store.addEventListener('change',loadPreset);
+function chips(){$('chips').innerHTML='';FIELDS.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='o'+(i===ACT?' on':'');
+  b.innerHTML=`<span class="dot" style="background:${f.c}"></span>${f.l}${RECTS[f.k]?' ✓':''}`;b.onclick=()=>{ACT=i;chips()};$('chips').appendChild(b)})}
+
+/* ---------- imagem e canvas ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+function setImg(c){IMG=c;cv.width=c.width;cv.height=c.height;cv.style.display='block';$('ph').hidden=true;draw();
+  if(FIELDS.some(f=>RECTS[f.k]))runAll();else say('Escolha o campo e arraste sobre a informação no print')}
+function draw(){if(!IMG)return;ctx.drawImage(IMG,0,0);const lw=Math.max(2,cv.width/400),fs=Math.max(12,cv.width/70);ctx.lineWidth=lw;ctx.font=`bold ${fs}px system-ui`;
+  const one=(r,f)=>{ctx.strokeStyle=f.c;ctx.fillStyle=f.c;ctx.strokeRect(r.x*cv.width,r.y*cv.height,r.w*cv.width,r.h*cv.height);ctx.fillText(f.l,r.x*cv.width+4,r.y*cv.height-4)};
+  FIELDS.forEach(f=>{if(RECTS[f.k])one(RECTS[f.k],f)});if(drag)one(norm(drag),FIELDS[ACT])}
+function norm(d){return{x:Math.min(d.x0,d.x1),y:Math.min(d.y0,d.y1),w:Math.abs(d.x1-d.x0),h:Math.abs(d.y1-d.y0)}}
+function pt(e){const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+cv.addEventListener('pointerdown',e=>{if(!IMG||busy)return;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);drag={x0:x,y0:y,x1:x,y1:y}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;[drag.x1,drag.y1]=pt(e);draw()});
+cv.addEventListener('pointerup',async e=>{if(!drag)return;[drag.x1,drag.y1]=pt(e);const r=norm(drag);drag=null;
+  if(r.w<.005||r.h<.005){draw();return}
+  const f=FIELDS[ACT];RECTS[f.k]=r;savePreset();draw();await ocrField(f);
+  const nx=FIELDS.findIndex((z,i)=>i>ACT&&!RECTS[z.k]);ACT=nx>=0?nx:ACT;chips();
+  if(F.title.value&&F.price_to.value&&!F.affiliate_url.value)F.affiliate_url.focus()});
+
+/* ---------- entrada da imagem ---------- */
+async function fromBlob(b){const bm=await createImageBitmap(b);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);setImg(c)}
+$('bcap').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){say('Este navegador não captura tela: use Colar print ou Enviar imagem');return}
+  try{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});const v=document.createElement('video');v.srcObject=s;v.muted=true;await v.play();await new Promise(r=>setTimeout(r,500));
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);s.getTracks().forEach(t=>t.stop());setImg(c)}
+  catch(e){if(e.name!=='NotAllowedError')say('Falha na captura: '+e.message)}};
+$('bfile').onclick=()=>$('file').click();
+$('file').onchange=e=>{if(e.target.files[0])fromBlob(e.target.files[0]);e.target.value=''};
+$('bpaste').onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t){fromBlob(await it.getType(t));return}}say('Nenhuma imagem na área de transferência')}catch(e){say('Use Ctrl+V na página')}};
+document.addEventListener('paste',e=>{if($('app').hidden)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();fromBlob(it.getAsFile())}});
+
+/* ---------- OCR ---------- */
+async function getWorker(){if(worker)return worker;if(!window.Tesseract)throw new Error('Tesseract não carregou (CDN bloqueado?)');
+  $('ocrs').textContent='Carregando OCR (primeira vez demora)…';
+  worker=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status==='recognizing text')$('ocrs').textContent='Lendo… '+Math.round(m.progress*100)+'%'}});return worker}
+function prep(r){const sx=Math.round(r.x*IMG.width),sy=Math.round(r.y*IMG.height),sw=Math.max(8,Math.round(r.w*IMG.width)),sh=Math.max(8,Math.round(r.h*IMG.height));
+  const sc=Math.min(4,Math.max(1.5,Math.min(2400/sw,120/sh*1.2)));const c=document.createElement('canvas');c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(IMG,sx,sy,sw,sh,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.59*p[i+1]+.11*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  const inv=sum/(p.length/4)<110;let lo=255,hi=0;for(let i=0;i<p.length;i+=4){if(inv)p[i]=255-p[i];lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}
+  const k=hi>lo?255/(hi-lo):1;for(let i=0;i<p.length;i+=4){const v=(p[i]-lo)*k;p[i]=p[i+1]=p[i+2]=v}
+  x.putImageData(d,0,0);return c}
+function parsePrice(t){const s=t.replace(/\s/g,'');let m=s.match(/(\d{1,3}(?:\.\d{3})+|\d+)[,.](\d{2})(?!\d)/);
+  if(m)return m[1].replace(/\./g,'')+','+m[2];m=s.match(/\d+/);return m?m[0]+',00':''}
+function parseCoupon(t){const b=['CUPOM','CODIGO','CÓDIGO','CUPON','COUPON','USE','COM'];return(t.toUpperCase().match(/[A-Z0-9_-]{4,}/g)||[]).filter(w=>!b.includes(w))[0]||''}
+function apply(f,text){
+  if(f.k==='title')F.title.value=text.replace(/\s+/g,' ').trim().slice(0,140);
+  else if(f.k==='coupon')F.coupon.value=parseCoupon(text);
+  else F[f.k].value=parsePrice(text);
+  disc()}
+async function ocrField(f){const r=RECTS[f.k];if(!r||!IMG)return;busy=true;
+  try{const w=await getWorker();await w.setParameters({tessedit_char_whitelist:f.wl,tessedit_pageseg_mode:f.psm});
+    const{data}=await w.recognize(prep(r));apply(f,data.text);$('ocrs').textContent=f.l+' lido ✓'}
+  catch(e){$('ocrs').textContent='';say('OCR: '+e.message)}finally{busy=false}}
+async function runAll(){for(const f of FIELDS)if(RECTS[f.k])await ocrField(f);if(F.title.value&&F.price_to.value)F.affiliate_url.focus()}
+$('bread').onclick=()=>{if(!IMG){say('Carregue um print primeiro');return}runAll()};
+$('bclr').onclick=()=>{RECTS={};savePreset();ACT=0;chips();draw()};
+
+/* ---------- desconto, loja pelo link, colar ---------- */
+const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'));
+function disc(){const a=num(F.price_from.value),b=num(F.price_to.value);
+  $('disc').textContent=a>0&&b>0?(b<a?`Desconto: -${Math.round((1-b/a)*100)}%`:'⚠️ O preço "por" não é menor que o "de"'):''}
+F.price_from.addEventListener('input',disc);F.price_to.addEventListener('input',disc);
+F.affiliate_url.addEventListener('input',()=>{const u=F.affiliate_url.value;const s=STORES.find(([re])=>re.test(u));if(s&&!F.store.value){F.store.value=s[1];loadPreset()}});
+$('bcolar').onclick=async()=>{try{F.affiliate_url.value=(await navigator.clipboard.readText()).trim();F.affiliate_url.dispatchEvent(new Event('input'))}catch(e){say('Cole com Ctrl+V no campo')}};
+
+/* ---------- publicar ---------- */
+$('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.featured=!!d.featured;d.announce=!!d.announce;
+  const a=num(d.price_from),b=num(d.price_to);
+  if(!(b>0)||!(a>0)){say('Confira os preços');return}
+  if(b>=a&&!confirm('O preço "por" não é menor que o "de". Publicar mesmo assim?'))return;
+  $('fb').disabled=true;
+  try{await A('/offers','POST',d);say('Oferta publicada ✓');
+    for(const k of ['title','price_from','price_to','coupon','low_note','affiliate_url','foto_url'])F[k].value='';F.featured.checked=false;
+    IMG=null;cv.style.display='none';$('ph').hidden=false;$('disc').textContent='';ACT=0;chips()}
+  catch(x){say(x.message)}finally{$('fb').disabled=false}};
+
+chips();initGoogle();if(T)enter();
+</script>
+</body>
+</html>
