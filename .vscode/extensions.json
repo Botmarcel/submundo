@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-azuretools.vscode-docker",
+    "cweijan.vscode-postgresql-client2",
+    "rangav.vscode-thunder-client",
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode"
+  ]
+}

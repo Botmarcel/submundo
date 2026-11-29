@@ -1,0 +1,11 @@
+{
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": { "**/.DS_Store": true },
+  "search.exclude": { "**/node_modules": true, "**/uploads": true, "package-lock.json": true },
+  "files.associations": { ".env.example": "properties" },
+  "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "prettier.printWidth": 140
+}

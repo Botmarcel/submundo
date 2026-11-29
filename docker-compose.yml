@@ -1,0 +1,19 @@
+# Banco local para desenvolvimento: npm run db:up
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: submundo
+      POSTGRES_PASSWORD: submundo
+      POSTGRES_DB: submundo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U submundo"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
