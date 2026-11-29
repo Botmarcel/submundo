@@ -29,6 +29,7 @@ a{color:var(--g)}
 <h1>Submundo · Admin</h1>
 <form id="login"><div class="w" id="gbtn" style="display:flex;justify-content:center"></div><div class="msg w" id="lmsg"></div><label class="w">Token de admin<input id="tok" type="password" autocomplete="current-password"></label><button class="w">Entrar</button></form>
 <div id="app" hidden>
+  <div class="btns" style="justify-content:flex-end"><button class="o" type="button" id="out">Sair</button></div>
   <div class="msg" id="msg"></div>
   <div class="stats" id="stats"></div>
 
@@ -70,7 +71,7 @@ async function A(p,method='GET',body){
 async function load(){
   const [s,o,w,a]=await Promise.all([A('/stats'),A('/offers'),A('/waitlist'),A('/alerts')]);
   $('stats').innerHTML=`<div class="stat"><b>${s.members}</b>membros</div><div class="stat"><b>${s.waitlist}</b>na fila</div><div class="stat"><b>${s.clicks24h}</b>cliques 24h</div>`+(s.top.length?`<div class="stat">Top 7 dias<br>${s.top.map(t=>esc(t.title).slice(0,40)+' ('+t.clicks+')').join('<br>')}</div>`:'');
-  OFF=o.offers;$('offers').innerHTML=o.offers.map(x=>{const live=x.active&&new Date(x.ends_at)>new Date();return `<div class="row ${live?'':'off'}"><div><b>${esc(x.emoji)} ${esc(x.title)}</b><br><small>${esc(x.store)} · ${brl(x.price_from)} → ${brl(x.price_to)} · ${x.clicks} cliques · ${live?'acaba '+new Date(x.ends_at).toLocaleString('pt-BR'):'encerrada'}${x.featured?' · alvo do dia':''}</small></div><div class="btns"><a href="${esc(x.affiliate_url)}" target="_blank" rel="noopener"><button class="o" type="button">Abrir anúncio</button></a><button class="o" data-act="edit" data-id="${x.id}">Alterar</button><button class="o" data-act="price" data-id="${x.id}">Mudar preço</button><button class="o" data-act="${x.active?'off':'on'}" data-id="${x.id}">${x.active?'Desativar':'Ativar'}</button><button class="d" data-act="del" data-id="${x.id}">Apagar</button></div></div>`}).join('')||'<small>Nenhuma oferta ainda.</small>';
+  OFF=o.offers;$('offers').innerHTML=o.offers.map(x=>{const live=x.active&&new Date(x.ends_at)>new Date();return `<div class="row ${live?'':'off'}"><div><b>${esc(x.emoji)} ${esc(x.title)}</b><br><small>${esc(x.store)} · ${brl(x.price_from)} → ${brl(x.price_to)} · ${x.clicks} cliques · ${live?'acaba '+new Date(x.ends_at).toLocaleString('pt-BR'):'encerrada'}${x.featured?' · alvo do dia':''}</small></div><div class="btns"><a href="${esc(x.affiliate_url)}" target="_blank" rel="noopener"><button class="o" type="button">Abrir anúncio</button></a><button class="o" data-act="edit" data-id="${x.id}">Alterar</button><button class="o" data-act="price" data-id="${x.id}">Mudar preço</button>${live?`<button class="o" data-act="off" data-id="${x.id}">Desativar</button>`:`<button data-act="re" data-id="${x.id}">Reativar</button>`}<button class="d" data-act="del" data-id="${x.id}">Apagar</button></div></div>`}).join('')||'<small>Nenhuma oferta ainda.</small>';
   $('wait').innerHTML=w.waitlist.map(x=>`<div class="row"><span>${esc(x.name)} · <a href="https://wa.me/${x.whatsapp.length<=11?'55'+x.whatsapp:x.whatsapp}" target="_blank" rel="noopener">${esc(x.whatsapp)}</a></span><small>${new Date(x.created_at).toLocaleString('pt-BR')}</small></div>`).join('')||'<small>Ninguém na fila.</small>';
   $('alerts').innerHTML=a.alerts.map(x=>{const d=String(x.contact).replace(/\D/g,'');const link=d.length>=10?`https://wa.me/${d.length<=11?'55'+d:d}?text=${encodeURIComponent('O '+(x.offer_title||x.product)+' chegou a '+brl(x.price_to)+' no Submundo do Desconto!')}`:null;
     return `<div class="row ${x.notified_at?'off':''}"><div><b>${esc(x.offer_title||x.product)}</b> a ${brl(x.price_to)}<br><small>meta ${brl(x.target_price)} · ${esc(x.contact)}</small></div><div class="btns">${link?`<a href="${link}" target="_blank" rel="noopener"><button class="o" type="button">Abrir WhatsApp</button></a>`:''}${x.notified_at?'':`<button data-act="done" data-id="${x.id}">Marcar avisado</button>`}</div></div>`}).join('')||'<small>Nenhum alerta disparado.</small>';
@@ -95,6 +96,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   try{
     if(a==='del'){if(!confirm('Apagar esta oferta e os cliques dela?'))return;await A('/offers/'+id,'DELETE')}
     else if(a==='edit'){editOffer(id);return}
+    else if(a==='re'){const h=prompt('Reativar por quantas horas?','24');if(!h)return;await A('/offers/'+id,'PATCH',{active:true,ends_in_hours:h});say('Oferta reativada')}
     else if(a==='off'||a==='on')await A('/offers/'+id,'PATCH',{active:a==='on'});
     else if(a==='price'){const p=prompt('Novo preço "por" (R$):');if(!p)return;await A('/offers/'+id,'PATCH',{price_to:p})}
     else if(a==='done')await A('/alerts/'+id+'/notified','POST');
@@ -104,6 +106,7 @@ async function initGoogle(){try{const c=await(await fetch('/admin/auth/config'))
     try{const x=await fetch('/admin/auth/google',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})});const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'Erro');T=j.token;enter()}catch(e){$('lmsg').textContent=e.message}}});
     google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',locale:'pt-BR',width:300})};
   let n=0;const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);go()}else if(++n>50)clearInterval(t)},200)}catch(e){}}
+$('out').onclick=()=>{sessionStorage.removeItem('adm');T='';location.reload()};
 initGoogle();
 if(T)enter();
 </script>
