@@ -150,6 +150,9 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
 .shr img{width:100%;border-radius:12px;border:1px solid var(--gd)}
 .shr .acts{margin-top:6px}
 @media(max-width:760px){.zh,.shr{grid-template-columns:1fr}.shr img{max-width:220px}}
+.consent,.legal{font:12px/1.5 var(--m);color:var(--mu)}.consent a,.legal a{color:var(--mu);text-decoration:underline}
+.consent{margin:0}.legal{text-align:center;padding:12px 16px;max-width:720px;margin:0 auto}
+.foot{border-top:1px solid var(--ln);margin-top:40px;padding:22px 16px 34px}
 </style>
 </head>
 <body>
@@ -176,10 +179,12 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
           <input id="wZap" placeholder="WhatsApp com DDD" inputmode="tel" required>
           <button class="btn o" type="submit">Entrar na fila</button>
           <div class="g" id="wOk"></div>
+          <p class="consent">Ao entrar na fila, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Usamos seu WhatsApp só para avisar. Sem spam.</p>
         </form>
       </div>
     </div>
   </div>
+  <p class="legal">Monitor de ofertas gratuito: não vendemos produtos. Podemos receber comissão das lojas parceiras (afiliados), sem custo extra para você. <br><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> · <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="mailto:contato@submundododesconto.com.br">contato@submundododesconto.com.br</a></p>
   <div class="marq"><div id="mq"></div></div>
 </section>
 
@@ -228,6 +233,7 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
       <div class="acts"><button class="btn" id="shareBtn" type="button">Compartilhar convite</button></div></div></div>
     </section>
   </main>
+  <footer class="foot"><p class="legal">O <b>Submundo do Desconto</b> é um monitor de ofertas gratuito, mantido por Marcel de Oliveira. Não vendemos produtos: enviamos links diretos para as lojas oficiais. Participamos de programas de afiliados (Shopee, Mercado Livre, Amazon e AliExpress) e podemos receber comissão pelas compras feitas pelos nossos links, sem custo extra para você. Como Associado Amazon, recebemos comissões por compras qualificadas. Preços e disponibilidade mudam a qualquer momento: confira na loja antes de comprar.<br><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> · <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="mailto:contato@submundododesconto.com.br">contato@submundododesconto.com.br</a></p></footer>
 </div>
 
 <dialog id="dlg">
@@ -236,6 +242,7 @@ dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radiu
   <form id="alertForm" method="dialog">
     <label>Quero pagar até (R$)<input id="aPrice" inputmode="decimal" required></label>
     <label>Onde avisar (WhatsApp ou @Telegram)<input id="aContact" required></label>
+    <p class="consent">Ao criar um alerta, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Não enviamos spam.</p>
     <button class="btn" type="submit">Criar alerta</button>
     <button class="btn o" type="button" id="aCancel">Cancelar</button>
   </form>
