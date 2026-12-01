@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Submundo do Desconto</title>
+<meta name="description" content="Clube fechado de ofertas conferidas. Só entra com convite.">
+<meta property="og:type" content="website"><meta property="og:title" content="Submundo do Desconto — só entra com convite">
+<meta property="og:description" content="O ZHERO caça o preço que ninguém vê. Clube fechado de ofertas conferidas.">
+<meta property="og:image" content="{{SITE_URL}}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{{SITE_URL}}/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#030705">
+<link rel="icon" href="assets/logo.webp" type="image/webp">
+
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030705;--pan:rgba(7,16,11,.86);--ln:#164229;--g:#00ff85;--gd:#12803f;--cy:#2ad4ff;--tx:#e6f7ec;--mu:#6f9b80;--am:#ffd23f;--rd:#ff3d4e;
+--d:'Archivo Black','Arial Black',sans-serif;--b:'Space Grotesk',system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,Consolas,monospace;
+box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 var(--b);min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+body.in::after{display:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.hide{display:none!important}.m{color:var(--mu)}.g{color:var(--g)}.r{color:var(--rd)}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none;opacity:.2;transition:opacity 1s}
+body.in #rain{opacity:.07}
+
+/* ENTRADA */
+#gate{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:auto;background:var(--bg);transition:opacity .7s,transform .7s,filter .7s}
+#gate.out{opacity:0;transform:scale(1.08);filter:blur(8px)}
+.bgimg{position:absolute;inset:0;background:var(--bg) url(assets/zhero-fundo.webp) 72% 40%/cover no-repeat;transition:transform .2s}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(3,7,5,.88) 32%,rgba(3,7,5,.2) 62%,rgba(3,7,5,0) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 28%)}
+.gwrap{position:relative;z-index:2;flex:1;width:100%;max-width:1180px;margin:0 auto;padding:22px 22px 40px;display:flex;flex-direction:column;justify-content:center}
+.glogo{width:150px;margin:0 0 18px -8px;filter:drop-shadow(0 0 18px rgba(0,255,133,.35))}
+.kick{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;border:1px solid var(--cy);color:var(--cy);border-radius:99px;padding:6px 14px;font:800 12px/1 var(--m);letter-spacing:.14em;margin-bottom:16px;background:rgba(42,212,255,.07)}
+.kick i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:bl 1.2s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.hl{font:400 clamp(46px,8.4vw,112px)/.92 var(--d);margin:0 0 18px;letter-spacing:-.02em;text-transform:uppercase}
+.gr{position:relative;display:inline-block;color:var(--g);text-shadow:0 0 36px rgba(0,255,133,.45)}
+.gr::before,.gr::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;text-shadow:none}
+.gr::before{color:var(--cy);animation:g1 4.5s infinite}
+.gr::after{color:var(--rd);animation:g2 4.5s infinite}
+@keyframes g1{0%,90%,100%{clip-path:inset(0 0 100% 0);transform:none}91%{clip-path:inset(12% 0 60% 0);transform:translate(-6px,0)}94%{clip-path:inset(55% 0 20% 0);transform:translate(5px,0)}97%{clip-path:inset(30% 0 45% 0);transform:translate(-3px,0)}}
+@keyframes g2{0%,91%,100%{clip-path:inset(0 0 100% 0);transform:none}92%{clip-path:inset(60% 0 10% 0);transform:translate(6px,0)}95%{clip-path:inset(8% 0 70% 0);transform:translate(-5px,0)}}
+.sub{max-width:480px;color:#b8d6c3;font-size:18px;margin:0 0 24px}
+.sub b{color:#fff}
+.console{width:100%;max-width:540px;background:var(--pan);border:1px solid var(--gd);border-radius:14px;box-shadow:0 0 60px rgba(0,255,133,.13);backdrop-filter:blur(6px)}
+.ch{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--ln);font:500 12px/1 var(--m);color:var(--mu);letter-spacing:.08em}
+.cb{padding:16px}
+#log{font:500 13.5px/1.6 var(--m);min-height:44px;margin-bottom:10px;color:#b8d6c3}
+#log.cur::after{content:"█";color:var(--g);animation:bl 1s steps(2) infinite}
+#prompt{display:flex;gap:8px}
+#codeIn{flex:1;min-width:0;background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radius:10px;padding:14px;text-transform:uppercase;letter-spacing:.16em;font:800 16px var(--m);caret-color:var(--g)}
+#codeIn::placeholder{letter-spacing:.04em;font-weight:500;color:#456a55;text-transform:none}
+.btn{background:var(--g);color:#02150a;border:0;border-radius:10px;padding:14px 20px;font:400 14px/1 var(--d);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{box-shadow:0 0 26px rgba(0,255,133,.65)}
+.btn.o{background:transparent;color:var(--g);border:1.5px solid var(--gd)}
+.shake{animation:sk .4s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.reqbtn{width:100%;margin-top:10px;background:transparent;border:1.5px solid var(--ln);border-radius:10px;padding:12px;color:var(--tx);font-weight:700}
+#waitForm{display:grid;gap:8px;margin-top:10px}
+#waitForm input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radius:10px;padding:12px}
+.marq{position:relative;z-index:2;border-block:1px solid var(--ln);background:rgba(0,0,0,.7);overflow:hidden;white-space:nowrap;padding:11px 0;font:800 12px/1 var(--m);letter-spacing:.16em}
+.marq div{display:inline-block;animation:mq 28s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.marq span{margin:0 26px;color:#b8d6c3}.marq span:nth-child(3n){color:var(--g)}
+@media(max-width:820px){
+  .bgimg{background-size:auto 62vh;background-position:82% 0;background-repeat:no-repeat}
+  .shade{background:linear-gradient(0deg,var(--bg) 0%,var(--bg) 40%,rgba(3,7,5,.1) 70%,transparent 100%)}
+  .gwrap{justify-content:flex-end;padding-top:36vh}
+  .sub{font-size:16px}
+}
+
+/* PORTAL */
+#portal{position:relative;z-index:2;background:radial-gradient(900px 500px at 85% -5%,rgba(0,255,133,.1),transparent 60%)}
+#portal::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(3,7,5,.93) 0%,rgba(3,7,5,.78) 50%,rgba(3,7,5,.5) 100%),var(--bg) url(assets/zhero-fundo.webp) 72% 40%/cover no-repeat}
+@media(max-width:820px){#portal::before{background:linear-gradient(rgba(3,7,5,.84),rgba(3,7,5,.92)),var(--bg) url(assets/zhero-fundo.webp) 80% 0/cover no-repeat}}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:rgba(3,7,5,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(3,7,5,.92);z-index:9}
+.bar{max-width:1160px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.bar img{height:80px}
+.live{margin-left:auto;font:800 12px/1 var(--m);color:var(--g);border:1px solid var(--gd);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:7px;animation:bl 1.4s steps(2) infinite}
+.pill{background:transparent;border:1px solid var(--ln);border-radius:99px;padding:7px 12px;font:800 12px/1 var(--m);color:var(--tx)}
+main{max-width:1160px;margin:0 auto;padding:26px 16px 90px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:34px}
+.poster{perspective:900px}
+.poster img{width:100%;display:block;border-radius:14px;border:1px solid var(--gd);box-shadow:0 0 50px rgba(0,255,133,.25);transition:transform .15s;transform-style:preserve-3d}
+.poster.foto img{aspect-ratio:1/1;object-fit:cover;background:#fff}
+.tgt .lab{font:800 12px/1 var(--m);letter-spacing:.16em;color:var(--cy);margin-bottom:10px}
+.tgt h2{font:400 clamp(26px,4.4vw,46px)/1.02 var(--d);margin:0 0 14px;text-transform:uppercase}
+.tgt .px{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.tgt .px s{color:var(--mu);font-size:20px}
+.tgt .px strong{font:400 clamp(54px,9vw,96px)/1 var(--d);color:var(--g);text-shadow:0 0 34px rgba(0,255,133,.5);letter-spacing:-.03em}
+.big{font:800 clamp(22px,3.4vw,32px)/1 var(--m);color:var(--am);margin:6px 0 18px}
+.big.urg{color:var(--rd)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.tools{display:grid;gap:12px;margin-bottom:18px}
+.search{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ln);border-radius:12px;padding:0 14px;background:var(--pan);font:500 14px var(--m)}
+.search span{color:var(--g)}.search input{flex:1;background:transparent;border:0;padding:13px 0;font-family:var(--b);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:transparent;border:1.5px solid var(--ln);border-radius:99px;padding:8px 16px;color:var(--mu);font-weight:700}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#02150a}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{position:relative;background:var(--pan);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:var(--g);transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,255,133,.16)}
+.pic{height:112px;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 50% 120%,rgba(0,255,133,.3),transparent 70%),repeating-linear-gradient(90deg,rgba(0,255,133,.06) 0 1px,transparent 1px 22px),#050d08;position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic:has(img){height:200px}
+.store{position:absolute;left:12px;top:12px;font:800 11px/1 var(--m);letter-spacing:.1em;background:#000;border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
+.tag{position:absolute;right:10px;top:8px;background:var(--rd);color:#fff;font:400 15px/1 var(--d);padding:9px 10px 7px 20px;clip-path:polygon(0 50%,14px 0,100% 0,100% 100%,14px 100%);transform:rotate(3deg)}
+.tag::before{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-3px;border-radius:50%;background:#2a0307}
+.cbd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.cbd h3{margin:0;font:700 17px/1.3 var(--b)}
+.cbd .px{display:flex;align-items:baseline;gap:10px}
+.cbd .px s{color:var(--mu)}
+.cbd .px strong{font:400 34px/1 var(--d);color:var(--g);letter-spacing:-.02em}
+.low{font:500 12.5px var(--m);color:var(--mu)}
+.cd{font:800 13px/1 var(--m);color:var(--am);font-variant-numeric:tabular-nums}.cd.urg{color:var(--rd)}
+.row{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.row .btn{flex:1;padding:13px 8px}
+.cp{background:transparent;border:1.5px dashed var(--am);color:var(--am);border-radius:10px;padding:0 12px;font:800 13px var(--m)}
+.bell{width:46px;background:transparent;border:1.5px solid var(--gd);border-radius:10px;font-size:17px}
+.sec{margin-top:48px;border-top:1px solid var(--ln);padding-top:26px}
+.sec h2{font:400 clamp(24px,4vw,34px)/1 var(--d);margin:0 0 8px;text-transform:uppercase}
+.sec p{color:var(--mu);margin:0 0 16px;max-width:560px}
+.list{display:grid;gap:8px;max-width:640px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ln);background:var(--pan);border-radius:10px;padding:12px 16px}
+.item button{background:none;border:0;color:var(--mu);text-decoration:underline}
+.meter{height:8px;background:var(--ln);border-radius:4px;margin:0 0 14px;max-width:640px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 12px var(--g)}
+dialog{background:#05120a;color:var(--tx);border:1px solid var(--g);border-radius:14px;padding:22px;width:min(400px,92vw);box-shadow:0 0 50px rgba(0,255,133,.25)}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog h3{margin:0 0 4px;font:400 22px/1.1 var(--d);text-transform:uppercase;color:var(--g)}
+dialog form{display:grid;gap:10px;margin-top:14px}
+dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+dialog input{background:rgba(0,0,0,.5);border:1.5px solid var(--ln);border-radius:10px;padding:12px;color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--g);color:#02150a;padding:11px 18px;border-radius:10px;font-weight:700;opacity:0;transition:.25s;z-index:70;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.poster{max-width:260px;margin:0 auto}.bar img{height:62px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
+.zh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:center}
+.zh img{width:100%;display:block;border-radius:14px;border:1px solid var(--gd);box-shadow:0 0 40px rgba(0,255,133,.18)}
+.zh .abil{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.zh .abil span{font:800 12px/1 var(--m);letter-spacing:.12em;border:1px solid var(--gd);border-radius:99px;padding:8px 12px;color:var(--g)}
+.shr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:26px;align-items:center}
+.shr img{width:100%;border-radius:12px;border:1px solid var(--gd)}
+.shr .acts{margin-top:6px}
+@media(max-width:760px){.zh,.shr{grid-template-columns:1fr}.shr img{max-width:220px}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<section id="gate" aria-label="Acesso ao clube">
+  <div class="bgimg" id="bgimg"></div><div class="shade"></div>
+  <div class="gwrap">
+    <img class="glogo" src="assets/logo.webp" alt="Submundo do Desconto">
+    <div class="kick"><i></i>O ZHERO INVADIU O SISTEMA</div>
+    <h1 class="hl">Só entra<br><span class="gr" data-t="com convite.">com convite.</span></h1>
+    <p class="sub">O ZHERO caça o preço que ninguém vê. <b>Clube fechado de ofertas conferidas.</b> Nada aparece antes da porta abrir.</p>
+    <div class="console">
+      <div class="ch"><span>// TERMINAL DE ACESSO</span><span>● CRIPTOGRAFADO</span></div>
+      <div class="cb">
+        <div id="log" class="cur" aria-live="polite"></div>
+        <form id="prompt" autocomplete="off">
+          <input id="codeIn" placeholder="convite ou chave de acesso" maxlength="24" spellcheck="false" aria-label="Código de convite">
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+        <button class="reqbtn" id="reqBtn" type="button">Sem convite? Entrar na lista de espera</button>
+        <form id="waitForm" class="hide">
+          <input id="wName" placeholder="seu nome" required>
+          <input id="wZap" placeholder="WhatsApp com DDD" inputmode="tel" required>
+          <button class="btn o" type="submit">Entrar na fila</button>
+          <div class="g" id="wOk"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="marq"><div id="mq"></div></div>
+</section>
+
+<div id="portal" class="hide">
+  <header class="top"><div class="bar">
+    <img src="assets/logo.webp" alt="Submundo do Desconto">
+    <span class="live"><i></i>AO VIVO</span>
+    <button class="pill" id="alertsBtn" type="button">🔔 ALERTAS [<span id="alertCount">0</span>]</button>
+  </div></header>
+  <main>
+    <div class="hero">
+      <div class="poster" id="poster"><img src="assets/zhero-poster.webp" alt="ZHERO, o caçador do submundo" id="posterImg"></div>
+      <div class="tgt" id="tgt"></div>
+    </div>
+    <div class="tools">
+      <div class="search"><span>$ grep</span><input id="q" type="search" placeholder="fone, air fryer, tênis..." aria-label="Buscar produto"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <section class="sec" id="alertsSec">
+      <h2>Alertas de preço</h2>
+      <p>Diga quanto quer pagar. Quando o produto chegar lá, o ZHERO avisa.</p>
+      <div class="list" id="alertList"></div>
+    </section>
+    <section class="sec">
+      <h2>Sua chave de acesso</h2>
+      <p>Guarde esta chave. Com ela você entra de novo em qualquer aparelho, mesmo depois de limpar o navegador. Ela é só sua: não compartilhe.</p>
+      <div class="list"><div class="item"><b class="g" id="myKey" style="letter-spacing:.12em;font-family:var(--m)">...</b><button type="button" id="copyKey">copiar</button></div></div>
+    </section>
+    <section class="sec">
+      <h2>Suas chaves de convite</h2>
+      <p>Cada pessoa que entra com sua chave aproxima você do nível VIP: alerta de oferta antes dos outros.</p>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div><div class="m" id="vip" style="margin-bottom:12px"></div>
+      <div class="list" id="invites"></div>
+    </section>
+    <section class="sec">
+      <h2>Conheça o ZHERO</h2>
+      <div class="zh"><img src="assets/zhero-ficha.webp" alt="Ficha de personagem do ZHERO em quatro poses" loading="lazy">
+      <div><p>Ele invade o sistema, acha o preço que ninguém vê e avisa quem está dentro. Sem preço fake, sem pegadinha.</p>
+      <div class="abil"><span>HACK</span><span>STEALTH</span><span>DESCONTOS</span><span>INFILTRAÇÃO</span></div></div></div>
+    </section>
+    <section class="sec">
+      <h2>Chame alguém pro submundo</h2>
+      <div class="shr"><img src="assets/zhero-poster-original.webp" alt="Pôster do ZHERO para compartilhar" id="shareImg" loading="lazy">
+      <div><p>Compartilhe o pôster com o seu código. Em alguns aparelhos o botão abre o menu de compartilhar já com a imagem. Se não abrir, segure a imagem para salvar.</p>
+      <div class="acts"><button class="btn" id="shareBtn" type="button">Compartilhar convite</button></div></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h3>Avisar quando baixar</h3>
+  <div id="dlgTitle" class="m" style="font-size:13px"></div>
+  <form id="alertForm" method="dialog">
+    <label>Quero pagar até (R$)<input id="aPrice" inputmode="decimal" required></label>
+    <label>Onde avisar (WhatsApp ou @Telegram)<input id="aContact" required></label>
+    <button class="btn" type="submit">Criar alerta</button>
+    <button class="btn o" type="button" id="aCancel">Cancelar</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+function copy(x,m){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast(m)).catch(()=>toast(x))}
+async function api(p,o={}){
+  const r=await fetch('/api'+p,{method:o.method||'GET',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:o.body?JSON.stringify(o.body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){const er=new Error(d.error||'Sem conexão com o servidor');er.status=r.status;throw er}return d}
+
+let OFFERS=[],ME=null,store='Todas',query='',cur=null,sig='';
+
+/* faixa */
+$('mq').innerHTML=Array(2).fill(['CORRE QUE ACABA','PREÇO HISTÓRICO CONFERIDO','SÓ COM CONVITE','SEM PEGADINHA','ZHERO VIGIA O SISTEMA'].map(x=>`<span>${x}</span>`).join('')).join('');
+
+/* chuva de código */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('rain'),x=c.getContext('2d'),ch='01%$R#@',sz=16;let cols,drops;
+  function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.ceil(c.width/sz);drops=Array.from({length:cols},()=>Math.random()*-40)}
+  size();addEventListener('resize',size);let last=0;
+  (function loop(t){requestAnimationFrame(loop);if(t-last<60)return;last=t;
+    x.fillStyle='rgba(3,7,5,.14)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff85';x.font=sz+'px monospace';
+    drops.forEach((d,i)=>{x.fillText(ch[Math.floor(Math.random()*ch.length)],i*sz,d*sz);if(d*sz>c.height&&Math.random()>.975)drops[i]=0;drops[i]+=1});
+  })(0);
+})();
+addEventListener('pointermove',e=>{if(innerWidth<821)return;const b=$('bgimg');if(b)b.style.transform=`translate(${(e.clientX/innerWidth-.5)*-22}px,${(e.clientY/innerHeight-.5)*-14}px) scale(1.04)`});
+
+/* porta */
+const say=h=>{const d=document.createElement('div');d.innerHTML=h;$('log').appendChild(d)};
+async function bootLines(){for(const l of ['> abrindo túnel seguro ........ <span class="g">ok</span>','> clube fechado detectado','> aguardando chave de acesso']){say(l);await sleep(380)}}
+function showPortal(){
+  document.body.classList.add('in');$('portal').classList.remove('hide');
+  $('gate').classList.add('out');setTimeout(()=>$('gate').classList.add('hide'),720);
+  loadAll();
+}
+$('prompt').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('codeIn').value.trim();if(!v)return;
+  try{
+    await api('/access',{method:'POST',body:{code:v}});
+    say('<span class="g">✔ ACESSO CONCEDIDO</span> — descriptografando...');await sleep(900);showPortal();
+  }catch(er){
+    say('<span class="r">✖ ACESSO NEGADO</span> — '+esc(er.message));
+    const f=$('prompt');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+});
+$('reqBtn').onclick=()=>$('waitForm').classList.toggle('hide');
+$('waitForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await api('/waitlist',{method:'POST',body:{name:$('wName').value,whatsapp:$('wZap').value}});
+    $('wOk').textContent='Pedido registrado. Chamamos você no WhatsApp quando abrir vaga.';e.target.reset()}
+  catch(er){$('wOk').textContent=er.message}
+});
+
+/* decrypt de preço */
+function decrypt(el,fin){const set='01#%$@&';let n=0;const iv=setInterval(()=>{n++;el.textContent=fin.split('').map((c,i)=>(i<n/2||c===' '||c==='R'||c==='$')?c:set[Math.floor(Math.random()*set.length)]).join('');if(n>=fin.length*2+2){el.textContent=fin;clearInterval(iv)}},35)}
+
+/* dados */
+async function loadOffers(){
+  try{const d=await api('/offers');OFFERS=d.offers.map(o=>({...o,end:new Date(o.ends_at).getTime()}));
+    const s=JSON.stringify(OFFERS.map(o=>[o.id,o.price_to,o.ends_at,o.featured,o.foto_url]));if(s!==sig){sig=s;render()}}
+  catch(er){if(er.status===401){location.reload()}}
+}
+async function loadAlerts(){try{const d=await api('/alerts');renderAlerts(d.alerts)}catch(e){}}
+async function loadMe(){try{ME=await api('/me');renderInvites()}catch(e){}}
+function loadAll(){loadOffers();loadAlerts();loadMe()}
+setInterval(()=>{if(document.body.classList.contains('in'))loadOffers()},60000);
+
+/* alvo do dia */
+function target(){
+  const o=OFFERS.find(x=>x.featured)||OFFERS[0];
+  const pi=$('posterImg'),src=(o&&o.foto_url)||'assets/zhero-poster.webp';
+  if(pi.getAttribute('src')!==src){pi.src=src;pi.alt=o&&o.foto_url?o.title:'ZHERO, o caçador do submundo'}
+  $('poster').classList.toggle('foto',!!(o&&o.foto_url));
+  if(!o){$('tgt').innerHTML='<div class="lab">● ALVO DO DIA</div><h2>O ZHERO está caçando</h2><p class="m">Nenhuma oferta ativa agora. Crie um alerta de preço abaixo e volte em instantes.</p>';return}
+  const off=Math.round((1-o.price_to/o.price_from)*100);
+  $('tgt').innerHTML=`<div class="lab">● ALVO DO DIA · ${esc(o.store).toUpperCase()}</div><h2>${esc(o.title)}</h2>
+  <div class="px"><s>${brl(o.price_from)}</s><strong data-p="${brl(o.price_to)}">${brl(o.price_to)}</strong></div>
+  <div class="low" style="margin-bottom:6px">${o.low_note?'✓ '+esc(o.low_note)+' · ':''}${off}% abaixo do preço normal</div>
+  <div class="big cd" data-end="${o.end}"></div>
+  <div class="acts"><a class="btn" href="/go/${o.id}" target="_blank" rel="noopener">Pegar oferta</a>${o.coupon?`<button class="btn o" data-c="${esc(o.coupon)}" type="button">Cupom ${esc(o.coupon)}</button>`:''}<button class="btn o" data-bell="${o.id}" type="button">🔔 Avisar</button></div>`;
+}
+
+/* feed */
+function render(){
+  target();
+  const stores=['Todas',...new Set(OFFERS.map(o=>o.store))];
+  $('chips').innerHTML=stores.map(s=>`<button class="chip" type="button" aria-pressed="${s===store}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  const list=OFFERS.filter(o=>(store==='Todas'||o.store===store)&&o.title.toLowerCase().includes(query));
+  $('grid').innerHTML=list.length?list.map(o=>{const off=Math.round((1-o.price_to/o.price_from)*100);
+    return `<article class="card"><div class="pic">${o.foto_url?`<img src="${esc(o.foto_url)}" alt="${esc(o.title)}" loading="lazy">`:esc(o.emoji)}<span class="store">${esc(o.store).toUpperCase()}</span><span class="tag">-${off}%</span></div>
+    <div class="cbd"><h3>${esc(o.title)}</h3><div class="px"><s>${brl(o.price_from)}</s><strong data-p="${brl(o.price_to)}">${brl(o.price_to)}</strong></div>
+    ${o.low_note?`<div class="low">✓ ${esc(o.low_note)}</div>`:''}<div class="cd" data-end="${o.end}"></div>
+    <div class="row">${o.coupon?`<button class="cp" type="button" data-c="${esc(o.coupon)}">${esc(o.coupon)}</button>`:''}<a class="btn" href="/go/${o.id}" target="_blank" rel="noopener">Pegar</a><button class="bell" type="button" data-bell="${o.id}" aria-label="Avisar quando baixar">🔔</button></div></div></article>`}).join(''):'<p class="m">Nada encontrado. Troque o filtro ou crie um alerta de preço.</p>';
+  document.querySelectorAll('[data-p]').forEach(el=>decrypt(el,el.dataset.p));tick();
+}
+function tick(){document.querySelectorAll('.cd').forEach(el=>{const s=Math.max(0,Math.floor((+el.dataset.end-Date.now())/1000));
+  if(!s){el.textContent='ENCERRADA';return}const p=n=>String(n).padStart(2,'0');
+  el.textContent='⏱ T-'+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60);el.classList.toggle('urg',s<3600)})}
+setInterval(tick,1000);
+$('q').addEventListener('input',e=>{query=e.target.value.toLowerCase();render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){store=b.dataset.s;render()}});
+$('portal').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]');if(c){copy(c.dataset.c,'Cupom '+c.dataset.c+' copiado');return}
+  const b=e.target.closest('[data-bell]');if(b)openAlert(+b.dataset.bell);
+});
+
+/* tilt do pôster */
+const pe=$('poster');
+pe.addEventListener('pointermove',e=>{const r=pe.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('posterImg').style.transform=`rotateY(${x*16}deg) rotateX(${-y*16}deg)`});
+pe.addEventListener('pointerleave',()=>{$('posterImg').style.transform=''});
+
+/* alertas */
+function openAlert(id){cur=OFFERS.find(o=>o.id===id);if(!cur)return;$('dlgTitle').textContent=cur.title+' · agora '+brl(cur.price_to);$('aPrice').value='';$('dlg').showModal()}
+$('aCancel').onclick=()=>$('dlg').close();
+$('alertForm').addEventListener('submit',async()=>{
+  const p=parseFloat($('aPrice').value.replace(',','.'));if(!p||!cur)return;
+  try{await api('/alerts',{method:'POST',body:{product:cur.title,offer_id:cur.id,target_price:p,contact:$('aContact').value.trim()}});toast('Alerta criado');loadAlerts()}
+  catch(er){toast(er.message)}
+});
+function renderAlerts(a){
+  $('alertCount').textContent=a.length;
+  $('alertList').innerHTML=a.length?a.map(x=>`<div class="item"><span>${esc(x.product)}<br><small class="m">${x.triggered_at?'✓ Chegou no preço! ':''}avisar em ${esc(x.contact)} quando chegar a ${brl(x.target_price)}</small></span><button type="button" data-del="${x.id}">remover</button></div>`).join(''):'<div class="item m">Nenhum alerta ainda. Toque no 🔔 de uma oferta.</div>';
+}
+$('alertList').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(d){try{await api('/alerts/'+d.dataset.del,{method:'DELETE'});loadAlerts()}catch(er){toast(er.message)}}});
+$('alertsBtn').onclick=()=>$('alertsSec').scrollIntoView({behavior:'smooth'});
+
+/* convites */
+function renderInvites(){
+  if(!ME)return;
+  $('myKey').textContent=ME.key||'...';
+  $('invites').innerHTML=ME.invites.map(c=>`<div class="item"><b class="g" style="letter-spacing:.12em;font-family:var(--m)">${esc(c.code)}</b>${c.used?'<small class="m">usado</small>':`<button type="button" data-inv="${esc(c.code)}">copiar</button>`}</div>`).join('');
+  const n=Math.min(ME.invited,3);$('meter').style.width=(n/3*100)+'%';
+  $('vip').textContent=ME.vip?'Você é VIP: alertas de oferta antes dos outros.':n+' de 3 convidados entraram.';
+}
+$('copyKey').onclick=()=>{if(ME&&ME.key)copy(ME.key,'Chave de acesso copiada')};
+$('invites').addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b)copy(b.dataset.inv,'Chave copiada')});
+
+/* compartilhar */
+$('shareBtn').onclick=async()=>{
+  const free=ME&&ME.invites.find(c=>!c.used);
+  if(!free){toast('Você não tem convites livres no momento');return}
+  const txt='Te chamei pro Submundo do Desconto, o clube fechado de ofertas. Seu código de convite: '+free.code+' — '+location.origin;
+  try{const r=await fetch($('shareImg').src),b=await r.blob(),f=new File([b],'zhero-submundo.webp',{type:b.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copy(txt,'Texto do convite copiado')};
+
+/* início: quem já tem sessão entra direto */
+(async()=>{
+  try{ME=await api('/me');$('gate').classList.add('hide');document.body.classList.add('in');$('portal').classList.remove('hide');loadAll()}
+  catch(er){if(er.status===401)bootLines();else{say('<span class="r">✖ servidor indisponível</span> — tente de novo em instantes')}}
+})();
+</script>
+</body>
+</html>
